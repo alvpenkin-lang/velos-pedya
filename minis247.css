@@ -1,0 +1,21 @@
+/* Winter arcade */
+#festival #iceUI.mini{padding:0;touch-action:none;user-select:none;-webkit-user-select:none;letter-spacing:-.02em;color:white}
+#festival #iceUI.mini button{background:linear-gradient(#234d7a,#102d57);color:#effcff;font:850 4.6cqw/1.17 system-ui;padding:0 3cqw;min-height:12.5cqw;width:100%;border:.4cqw solid #96cbf39c;border-radius:4cqw;box-shadow:0 .82cqw 0 #05112c,inset 0 .52cqw #ffffff30;cursor:pointer;touch-action:none}
+#festival #iceUI.mini .shine247{color:#502404;background:linear-gradient(#fff195,#ffd144 53%,#ffb329 53%,#ffa02a);border-color:#fff1b7;box-shadow:0 1cqw #a34a12,0 1.5cqw #251431;font-size:5.35cqw}
+#festival #iceUI.mini button:active{transform:translateY(.6cqw);filter:brightness(1.17)}
+#iceUI.mini h2{margin:0;font:950 7.4cqw/1.12 system-ui;text-align:center;letter-spacing:-.04em;color:#fff6ca;text-shadow:0 .6cqw #132042}
+#iceUI.mini .choose247{position:absolute;inset:0 6% 5%;display:flex;flex-direction:column;justify-content:flex-end;gap:3.4cqw}
+#iceUI.mini .choose247 h2{position:absolute;top:4.8%;width:100%;font-size:8.5cqw}
+#festival #iceUI.mini .choice247{display:flex;align-items:center;gap:4cqw;text-align:left;font-size:5.3cqw;min-height:18.3cqw;background:linear-gradient(125deg,#1b597e,#143061);border-color:#8ce1ef}
+#festival #iceUI.mini .choice247:nth-child(3){background:linear-gradient(125deg,#63439a,#29285c);border-color:#d6b4ff}
+#festival #iceUI.mini .choice247:nth-child(4){background:linear-gradient(125deg,#295572,#122847)}
+#iceUI.mini .choice247 svg{width:12cqw;height:12cqw;filter:drop-shadow(0 .6cqw #0b103e73)}
+#iceUI.mini .choice247 small{font:650 3.7cqw system-ui;color:#d6faff}
+#iceUI.mini .veil247{position:absolute;inset:0;display:grid;place-items:center;padding:5cqw;background:#0818348c}
+#iceUI.mini .panelMini247{width:100%;border:.5cqw solid #a6dfefc9;background:linear-gradient(145deg,#23497a,#0a1a38 82%);padding:6cqw;border-radius:6cqw;display:grid;gap:4cqw;box-shadow:0 3cqw 5cqw #07173073}
+#iceUI.mini .panelMini247 p{font:680 4.6cqw/1.36 system-ui;margin:0;text-align:center;color:#e3f6ff;overflow-wrap:anywhere}
+#iceUI.mini .barMini247{position:absolute;inset:1.45% 4% auto;display:flex;align-items:center;gap:4cqw;font:900 5.35cqw system-ui;text-shadow:0 .5cqw #111b39}
+#festival #iceUI.mini .barMini247 button{width:auto;font-size:4.2cqw;min-height:11.4cqw}
+#iceUI.mini .keysMini247{position:absolute;inset:82% 5% auto;display:flex;gap:3cqw}
+#festival #iceUI.mini .keysMini247 button{height:16cqw}
+#iceUI.mini .tipMini247{position:absolute;inset:auto 0 3%;margin:0;font:750 3.8cqw/1.25 system-ui;text-align:center;color:#e4f9ff}

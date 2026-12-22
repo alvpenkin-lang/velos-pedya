@@ -1,0 +1,66 @@
+#iceUI .bar245{grid-template-columns:1.18fr .8fr 1.19fr;gap:1.3cqw}
+#festival #iceUI .action244 .bar245 [data-id="minis247"]{background:#264579;color:#fff0b9;border-color:#fff0b969}
+#festival #iceUI .action244 .bar245 [data-id="map247"]{background:#13486a;color:#cafffb}
+#snowHUD234 .heart245{width:4.8cqw;height:4.7cqw}
+#snowHUD234 .health243{font-size:3.25cqw}
+#snowHUD234 [data-k="life"]{gap:.34cqw}
+#snowHUD234 [data-k="effect"]{font-size:2.96cqw}
+#festival #iceUI:is(.ready,.run)>div.keys243 button{font-size:3.61cqw!important;letter-spacing:-.04em;touch-action:none}
+#festival #iceUI:is(.ready,.run)>div.keys243 [data-id="duck247"]{background:linear-gradient(#adebff,#51b5e5);color:#042854;flex:1.12}
+#festival #iceUI:is(.ready,.run)>div.keys243 [data-id="duck247"][aria-pressed="true"]{background:#194f89;color:white;box-shadow:inset 0 2px 6px #0a223c}
+#festival #iceUI.run .keys243[data-cue=high] [data-id=duck247],#festival #iceUI.run .keys243[data-cue=low] [data-id=jump],#festival #iceUI.run .keys243[data-cue=open] [data-id=attack]{outline:.55cqw solid #fffffe;outline-offset:-.55cqw;box-shadow:0 0 2.5cqw #82eaffce}
+#iceUI .goals247,#iceUI .map247{color:#f3faff;text-align:left;font:650 16px/1.32 system-ui;margin:0 auto 14px}
+#iceUI .champ247,#iceUI .map247{background:radial-gradient(ellipse at top right,#205982,#132949 70%);padding:15px;border:1px solid #7caac9;border-radius:18px}
+#iceUI .champ247>b,#iceUI .map247 h3{font-size:21px;margin:0;font-weight:900;color:#fff0b1}
+#iceUI .champ247 p,#iceUI .map247 p{color:#cbe7fa;font-size:14px;margin:6px 0 10px}
+#iceUI .champ247>div{display:flex;justify-content:space-between;font-size:15px;gap:6px;flex-wrap:wrap}
+#iceUI .champ247 progress{width:100%;height:10px;display:block;accent-color:#89fbd7;margin-top:8px}
+#iceUI .goals247 h3,#iceUI .map247 h4{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:17px 0 8px;font-size:18px;color:#eafaff;letter-spacing:-.02em}
+#iceUI .map247 h4 span{color:#a8cffd;font-size:14px;font-variant-numeric:tabular-nums}
+#iceUI .goals247 h3 button,#iceUI .map247 button,#iceUI .skinCard247 button,#iceUI .bagJump247{cursor:pointer;font-weight:850;color:#d8f7ff;border:1px solid #5799c9;background:linear-gradient(#235586,#124270);box-shadow:0 2px 0 #071630;border-radius:12px;font-size:15px;padding:8px 14px;min-height:39px}
+#iceUI .map247>button{width:100%;min-height:50px;margin-top:10px;font-size:17px;display:block}
+#iceUI .map247>button[data-id^="spar"]{background:linear-gradient(#ffeb94,#ffbc44);color:#452513;border-color:#ffed8e}
+#iceUI .grid247{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#iceUI .grid247 h4{grid-column:1/-1;margin:9px 0 2px}
+#iceUI .grid247 button{position:relative;height:clamp(42px,12vw,60px);padding:0;font-size:19px;letter-spacing:-.04em}
+#iceUI .grid247 button small{font-size:11px;position:absolute;top:2px;right:4px}
+#iceUI .grid247 .cleared247{background:#086153;color:#c7ffea;border-color:#3bc79a}
+#iceUI .grid247 button:disabled{color:#8da6bd;background:#142840;border-color:#2a4865;cursor:default}
+#iceUI .grid247 .current247{background:linear-gradient(#ffe88d,#fcb136);color:#38270a;border-color:#fff4b0}
+#iceUI .grid247 button.peak247{border:2px solid #fbc972;color:#ffeaa7}
+#iceUI .grid247 button.peak247.current247{color:#392514}
+#iceUI .line247{margin-top:14px;color:#ffe699;font-size:15px;line-height:1.65}
+#iceUI .goals247 ul{padding:0;list-style:none;margin:0;display:grid;gap:6px}
+#iceUI .goal247{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:10px;background:linear-gradient(110deg,#1c3452,#10273f);border-radius:14px;padding:11px;border:1px solid #2d4664}
+#iceUI .goal247 i{display:grid;place-items:center;color:#b4eaff;background:radial-gradient(ellipse at top,#416ca0,#142244);font:900 23px system-ui;width:39px;height:39px;border:2px solid #77b5ea;border-radius:50%;box-shadow:0 3px #071531}
+#iceUI .goal247.mini i{background:#524196;color:#efdaff;border-color:#ba9cff}
+#iceUI .goal247.secret i,#iceUI .goal247.shop i{background:#6a401b;border-color:#ffdc79;color:#fff7bc}
+#iceUI .goal247.done247 i{background:#0d6355;color:#a0ffdb;border-color:#61dbb9}
+#iceUI .goal247 b{font-size:16px;display:block;color:#f6fbff}
+#iceUI .goal247 small,#iceUI .goal247 em{font:550 14px/1.28 system-ui;color:#c9e0f8;display:block;margin-top:3px}
+#iceUI .goal247 em{font-weight:800;color:#ffdc87}
+#iceUI .goal247 strong{font-size:14px;white-space:nowrap;color:#9deaff}
+#iceUI .goal247.done247 em,#iceUI .goal247.done247 strong{color:#77edcf}
+#iceUI .ledger247{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px;color:#c9e2fd;font-size:14px}
+#iceUI .ledger247 b{color:#fff1be}
+#iceUI .ledger247 p{grid-column:1/-1;margin:1px 0}
+#iceUI .wallet242 .bagJump247{padding:5px 10px;min-height:32px;font-size:14px;background:#103858;color:#d4f6ff}
+#iceUI .comparisons247{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:11px;padding-top:12px}
+#iceUI .skinCard247{display:grid;grid-template-rows:auto 1fr auto;gap:9px;background:linear-gradient(155deg,#204362,#132644);border:1px solid #537b9f;padding:12px;border-radius:16px;text-align:center}
+#iceUI .skinCard247 h3{font-size:17px;margin:0;color:#f4fcff;line-height:1.3}
+#iceUI .skinPair247{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+#iceUI .skinPair247>div{display:grid;justify-items:center;color:#e3f0ff;gap:5px;font-size:14px;font-weight:750}
+#iceUI .skinPair247>div+div{color:#90ffdf}
+#iceUI .skinCard247 button:disabled{opacity:.72;color:#c6e2ff;background:#152b42;cursor:default}
+#iceUI .skinCard247 button:not(:disabled){background:linear-gradient(#ffec98,#ffbc42);border-color:#fff0ae;color:#472708}
+#iceUI .skinPair247 span.plainArt247,#iceUI .skinPair247 span.frostPairArt247,.frostPairArt247{box-sizing:border-box;display:grid;place-items:center;width:100%;height:auto;max-width:115px;aspect-ratio:1;position:relative;background:#102339;border-radius:19%;overflow:hidden}
+#iceUI .skinPair247 span>img{width:76%;height:76%;object-fit:contain;max-width:100%;max-height:100%}
+#iceUI .skinPair247 span.frostPairArt247,.frostPairArt247{background:radial-gradient(ellipse at 72% 72%,#22898e,#145076 57%,#092451);box-shadow:inset 0 0 0 1.3px #75ebff90}
+.frostPairArt247::after,#shop-panel article.frost23 .shop-art::after{content:'';position:absolute;inset:0;display:block;z-index:3;pointer-events:none;background:url('frost247.svg') center/contain no-repeat}
+.frostPairArt247>img,.frostPairArt247>svg{filter:drop-shadow(0 0 4px #12e3ff) hue-rotate(140deg)}
+#shop-panel article.frost23 .shop-art{position:relative;isolation:isolate}
+#shop-panel article.frost23:is(.pack213,.relic213,#armor-shop212) img{background:radial-gradient(ellipse,#198aaf,#103457);border:2px solid #81f8ff;border-radius:21%}
+#shop-panel article.frost23 .frostWrap247{display:block;position:relative;max-width:100%;isolation:isolate}
+#shop-panel article.frost23 .frostWrap247:after{content:'';position:absolute;inset:0;pointer-events:none;background:url('frost247.svg') center/contain no-repeat}
+#collection247 .bagPic247>.frostPairArt247{height:78px;width:78px;max-width:78px}
+#collection247 .bagPic247>.frostPairArt247 :is(img,svg){width:76%;height:76%;max-width:76%}

@@ -1,0 +1,46 @@
+/* Permanent inventory and stored charges share the existing backpack. */
+#welcome-menu .menu-buttons #open-shop{grid-column:auto;min-width:0;overflow-wrap:anywhere}
+#welcome-menu #bag-menu247,#bag-items192 #bag-full247{display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(#275875,#143550);color:#ffebaf;font-weight:850;border:1px solid #679abe}
+#welcome-menu #bag-menu247 svg{width:31px;height:33px}
+#bag-items192 #bag-full247{min-height:40px;width:100%;font-size:16px;box-shadow:none}
+body:has(#collection247[open]){overflow:hidden}
+#collection247:not([open]){display:none}
+#collection247[open]{font:600 16px/1.3 system-ui,sans-serif;display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;width:min(720px,calc(100vw - 12px));height:min(880px,94dvh);max-width:none;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px);border:1px solid #79a7c8;border-radius:23px;color:#f0fbff;background:linear-gradient(160deg,#1d405d,#10243a 52%,#091c31);padding:0;box-shadow:0 16px 62px #031127ad;text-align:left;overflow:hidden}
+#collection247::backdrop{background:#020b20bc;backdrop-filter:blur(4px)}
+#collection247 header{display:flex;align-items:center;gap:10px;padding:14px 15px 10px}
+#collection247 header svg{width:52px;height:54px;transform:rotate(-8deg);filter:drop-shadow(0 4px 2px #09203d)}
+#collection247 h2{font-size:24px;line-height:1.1;margin:0;font-weight:900;color:#ffebb1}
+#collection247 header small{font-size:14px;color:#b1e9ff}
+#collection247 button{flex:none;min-width:0;min-height:42px;white-space:normal;font:800 14px/1.15 system-ui;color:#d4f0ff;background:#12304e;padding:6px 9px;border:1px solid #5285a6;border-radius:11px;margin:0;touch-action:manipulation;box-shadow:none;cursor:pointer}
+#collection247 #bag-close247{margin-left:auto}
+#collection247 nav{display:grid;grid-template-columns:.6fr 1.05fr .9fr 1.33fr;gap:5px;padding:3px 10px 10px;border-bottom:1px solid #b1d9fc38}
+#collection247 nav button{padding-inline:1px;letter-spacing:-.025em}
+#collection247 nav [aria-pressed=true]{color:#14293f;background:linear-gradient(#ffe8a2,#ffbf51);border-color:#fff0a1;box-shadow:inset 0 -3px #ba6928}
+#bag-list247{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 13px 20px;scrollbar-color:#407094 transparent}
+#collection247 .bagGroup247{--b:#386e92;--g:#2e536d;--f:#accfff;display:block;margin:0;padding:0;background:none}
+#collection247 .permanent247{--b:#877347;--g:#644655;--f:#ffe091}
+#collection247 .winter247{--b:#4c9fae;--g:#215c73;--f:#85ffe8}
+#collection247 h3{display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--f);font-size:17px;font-weight:850}
+#collection247 h3 span{padding:1px 8px;border-radius:15px;background:#061c34a3;font-size:14px}
+#collection247 .bagGrid247{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(136px,45%),1fr));gap:9px;align-items:start}
+#collection247 .bagGrid247> :is(details,div){min-width:0;text-align:center;overflow:hidden;border:1px solid var(--b);border-radius:16px;box-shadow:0 3px #071935a8;background:radial-gradient(ellipse at 48% 0,var(--g),#112943 80%);padding:9px 7px 10px}
+#collection247 .bagGrid247>:only-child{max-width:230px}
+#collection247 summary{display:block;list-style:none;cursor:pointer}
+#collection247 summary::-webkit-details-marker{display:none}
+#collection247 .bagPic247{display:flex;align-items:center;justify-content:center;height:78px;margin:0 auto 5px;filter:drop-shadow(0 3px 2px #07172c90)}
+#collection247 .bagPic247 :is(svg,img){object-fit:contain;width:100%;height:100%;max-width:84px;max-height:78px}
+#collection247 .bagPic247>span{display:flex;align-items:center;justify-content:center;max-width:100%;max-height:100%;height:100%}
+#collection247 .frostPairArt247>img{max-width:48%}
+#collection247 .bagGrid247 b,#collection247 .bagGrid247 small{display:block;text-wrap:balance;overflow-wrap:anywhere}
+#collection247 .bagGrid247 b{font-size:15px;font-weight:850;line-height:1.16}
+#collection247 .bagGrid247 small{font-size:14px;color:var(--f);margin-top:5px}
+#collection247 details p,#collection247 .bagEmpty247{font-size:14px;margin:10px 0 0;line-height:1.35;color:#def4ff}
+#collection247 details p{border-top:1px solid #99d1fa4d;padding-top:8px}
+#collection247 details[open]{border-color:#ffdf7a}
+#collection247 .bagEmpty247{padding:20px 12px;text-align:center;border-radius:12px;background:#0b1b32}
+@media(max-width:374px){
+ #collection247 nav{padding-inline:6px;gap:3px;grid-template-columns:1fr 1fr}
+ #collection247 header{padding:10px;gap:6px}
+ #collection247 header svg{width:40px;height:44px}
+ #bag-list247{padding-inline:8px}
+}

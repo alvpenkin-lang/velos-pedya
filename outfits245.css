@@ -1,0 +1,36 @@
+/* The preview keeps its original 390 × 680 stage. */
+#festival #iceUI .closet244 .heroes245{
+ display:grid;gap:1.8cqw;grid-template-columns:1fr 1fr;
+ width:65%;height:100%
+}
+#festival #iceUI .closet244 .heroes245 button{
+ font-size:4.25cqw;border-radius:6cqw
+}
+#festival #iceUI .closet244 .heroes245 button[aria-pressed=true]{
+ color:#30201d;background:linear-gradient(#fff5b7,#ffbf36);
+ border-color:#fff6d1;box-shadow:0 .76cqw #b05f2c
+}
+#festival #iceUI .closet244>.looks244{height:28.5%;top:52.35%}
+#festival #iceUI .closet244 .look244 canvas{height:16.8cqw}
+#festival #iceUI .closet244 .gold244{bottom:10.6%;height:6.95%;font-size:5cqw}
+#festival #iceUI .closet244 button.share245{
+ position:absolute;bottom:2.1%;left:6%;width:88%;height:6.35%;
+ background:linear-gradient(#1f6896,#163464);color:#fffaf1;
+ border:1px solid #83d8fc;font-size:4.18cqw
+}
+#festival #iceUI .closet244 button.share245:disabled{
+ opacity:1;background:#0a2a45;color:#9af9d5;font-size:3.57cqw;
+ cursor:default;box-shadow:none;border-color:#477d88
+}
+#closet242 .series245{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;
+ margin-top:9px;background:#162948;border-radius:12px;padding:3px
+}
+#closet242 .series245[hidden]{display:none}
+#closet242 .series245 button{min-height:34px;font-size:14px;box-shadow:none}
+#closet242 .series245 button[aria-pressed=true]{
+ background:linear-gradient(#b4fcff,#77c6f8);color:#15203a
+}
+#closet242 #styles242.winter245{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 5px}
+#closet242 #styles242.winter245 button{font-size:clamp(10px,2.85vw,14px);letter-spacing:-.03em}
+#closet242 #styles242.winter245 canvas{max-height:8.5dvh;aspect-ratio:1.42}

@@ -1,0 +1,67 @@
+/* Winter run and the playable roof scene */
+#snowHUD234 [data-k="life"]{display:flex;gap:.65cqw;align-items:center;flex:none}
+#snowHUD234 .heart245{width:5.6cqw;height:5.25cqw;filter:drop-shadow(0 .43cqw .2cqw #030813a8)}
+#snowHUD234 .lost245{filter:grayscale(1);opacity:.32}
+#iceUI .next245{font-weight:750;white-space:nowrap;font-size:3.35cqw;color:#c3ebff;padding-inline:1cqw;letter-spacing:-.035em}
+#iceUI .nav244:has(.next245) .money244{max-width:40%;font-size:3.5cqw;padding-right:2cqw;letter-spacing:-.045em;gap:.85cqw}
+#iceUI .bar245{display:grid;grid-template-columns:1fr 1.38fr;gap:2cqw}
+#festival #iceUI .action244 .bar245 button.film244{width:100%;font-size:3.55cqw;padding:0 1cqw}
+#festival #iceUI .action244 .bar245 [data-id=practice245]{color:#ffeaab;border-color:#ffdf7959}
+#festival #iceUI.roof{user-select:none;-webkit-user-select:none;touch-action:none;color:#f8fbff;padding:0;letter-spacing:-.025em}
+#festival #iceUI.roof button{touch-action:none;cursor:pointer;padding:0;line-height:1.15;background:linear-gradient(#28497a,#12325d);border:1px solid #8dcbf9a1;box-shadow:inset 0 .5cqw .1cqw #c2f0ff2e,0 .8cqw #06142a;color:#eaffff;font-size:4.65cqw;border-radius:4.3cqw;font-weight:900}
+#festival #iceUI.roof .go245{background:linear-gradient(#ffe98e,#ffc34c 52%,#ffaf2d 52%,#ff9825);border:.45cqw solid #fff1b5;color:#4c270e;text-shadow:0 .4cqw #ffdc7b;box-shadow:inset 0 .48cqw #fff6d9a3,0 .95cqw #ad4a20,0 1.5cqw .45cqw #05142fa8}
+#iceUI.roof .top245{position:absolute;inset:1.65% 3.4% auto;height:10.2cqw;display:grid;grid-template-columns:12cqw 1fr 17.8cqw;align-items:center;gap:2cqw;text-align:center}
+#iceUI.roof .stop245{height:100%}
+#iceUI.roof .top245 b{font-size:5.4cqw;text-shadow:0 .5cqw 0 #161532;letter-spacing:-.03em;white-space:nowrap}
+#iceUI.roof #time245{font-size:4.6cqw;font-variant-numeric:tabular-nums;font-weight:900;color:#fff2ac;border:1px solid #ffe3927a;background:#161a3ae6;border-radius:3cqw;padding:1cqw}
+#iceUI.roof #prompt245{position:absolute;inset:9% 3.4% auto;height:10.5cqw;display:grid;place-items:center;color:#e8fcff;background:#143e67ed;border:1px solid #5a95c0;border-radius:3cqw;font:850 4.28cqw/1.12 system-ui;text-align:center}
+#iceUI.roof #prompt245[data-tone="warn"]{background:#5b3814;color:#ffec98;border-color:#fbd566}
+#iceUI.roof #prompt245[data-tone="look"]{background:#641d38;color:#fff0f0;border-color:#ff7f8c}
+#iceUI.roof #prompt245[data-tone="rise"]{background:#0a4a47;color:#99ffe5;border-color:#43f3c5}
+#iceUI.roof .track245{position:absolute;inset:15.98% 4% auto;overflow:hidden;height:1.28cqw;background:#0004;border-radius:1cqw}
+#iceUI.roof .track245 i{display:block;transform-origin:left;height:100%;background:linear-gradient(90deg,#5df1ff,#ffde6f)}
+#iceUI.roof .pad245{position:absolute;inset:auto 4% 7.75%;height:9%;display:flex;gap:2.2cqw}
+#festival #iceUI.roof .pad245 button{flex:1;min-width:0;font-size:6cqw;-webkit-touch-callout:none}
+#festival #iceUI.roof .pad245 .go245{flex:2.3;font-size:4.9cqw}
+#festival #iceUI.roof button:active{transform:translateY(.65cqw);filter:brightness(1.18)}
+#iceUI.roof .foot245{position:absolute;inset:auto 1% 1.9%;text-align:center;font:700 3.67cqw/1.22 system-ui;margin:0;color:#c1dfff}
+#iceUI.roof .screen245{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#06162f2b,#051127b8);padding:5cqw}
+#iceUI.roof .card245{width:100%;text-align:center;background:linear-gradient(147deg,#21426af7,#101f43fa 55%,#0c1734fb);border:.45cqw solid #a9e3ffab;border-radius:6cqw;box-shadow:0 2.3cqw 5cqw #06132769,inset 0 .6cqw #ffeeb91f;padding:5.7cqw;display:grid;gap:3.15cqw;justify-items:center}
+#iceUI.roof .card245>span{color:#ffebaa;border-radius:5cqw;background:#0b1c3fcc;font:800 3.85cqw/1.1 system-ui;padding:2.05cqw 4cqw}
+#iceUI.roof .card245 h2{font:900 6.9cqw/1.08 system-ui;letter-spacing:-.04em;color:#fff8d5;text-shadow:0 .6cqw #071630;margin:0 0 1cqw}
+#iceUI.roof .card245 p{margin:0;color:#e4f6ff;font:650 4.23cqw/1.28 system-ui;letter-spacing:-.017em}
+#iceUI.roof .prize245{font-size:7cqw;color:#ffde6c}
+#festival #iceUI.roof .card245 button{height:11.8cqw;width:100%;font-size:4.5cqw}
+#festival #iceUI.roof .card245 button.go245{margin-top:1.7cqw;height:13.6cqw;font-size:5.1cqw}
+
+/* The roof series is independent of the original winter collection. */
+#iceUI .roster246{display:block;padding:0;margin:0;color:#f4faff;border:1px solid #6199c6;border-radius:18px;background:linear-gradient(155deg,#1f4676,#102443 65%);overflow:hidden;text-align:left;box-shadow:inset 0 1px #ffffff2c,0 5px 13px #070c242f}
+#iceUI .sky246{position:relative;background:linear-gradient(112deg,#182c61,#325997);padding:13px 15px;isolation:isolate;overflow:hidden}
+#iceUI .sky246 h3{color:#fff5cf;font-weight:900;font-size:clamp(18px,5.4cqw,24px);letter-spacing:-.025em;line-height:1.25;margin:0 0 3px}
+#iceUI .sky246 b{font-size:14px;color:#bbf1ff}
+#iceUI .sky246 svg{position:absolute;bottom:0;right:0;width:min(36%,150px);z-index:-1}
+#iceUI .roster246 ol{margin:0;padding:0 13px;list-style:none}
+#iceUI .roster246 li{display:grid;grid-template-columns:min(14cqw,65px) 1fr auto;align-items:center;gap:9px;line-height:1.24;padding:9px 0;font-variant-numeric:tabular-nums}
+#iceUI .roster246 li+li{border-top:1px solid #91bde42e}
+#iceUI .medal246{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 1px #030c28aa)}
+#iceUI .roster246 li b{font-size:clamp(16px,4.55cqw,19px);letter-spacing:-.015em}
+#iceUI .roster246 small{display:block;margin-top:4px;font-size:14px;color:#bdeaff}
+#iceUI .roster246 li strong{border-radius:9px;font-size:14px;font-weight:850;text-align:center;min-width:3.4em;padding:6px 4px;color:#eff8ff;background:#091d3ac9}
+#iceUI .roster246 .earned246 strong{color:#a6ffec;background:#095757}
+#iceUI .roster246 .earned246 small{color:#a6ffec}
+#iceUI .roster246 p{margin:0;padding:9px 14px 11px;background:#09193594;color:#d2e4ff;font:500 14px/1.35 system-ui}
+#iceUI.roof .won246{display:grid;grid-template-columns:20cqw 1fr;align-items:center;width:100%;gap:3cqw;text-align:left;padding:2.6cqw 3cqw;border:1px solid #ffd978;border-radius:3.6cqw;background:radial-gradient(circle at 15% 50%,#645034,#173259 46%,#1a3156);box-shadow:inset 0 2px #ffeb9c35}
+#iceUI .won246 small,#iceUI .won246 strong{display:block;font-size:3.8cqw;font-weight:750;color:#d3e4ff}
+#iceUI .won246 b{display:block;font-size:5.3cqw;font-weight:900;color:#fff2ac;letter-spacing:-.03em;line-height:1.13;margin:.7cqw 0}
+#iceUI.roof .card245 .won246 strong{color:#90ffe1;text-shadow:none;font-size:3.8cqw}
+#iceUI.roof .card245 p.nextMedal246{font-size:3.85cqw;color:#d6eaff}
+@media (max-width:360px){
+ #iceUI .roster246 ol{padding-inline:8px}
+ #iceUI .roster246 li{grid-template-columns:42px 1fr auto;gap:6px}
+ #iceUI .roster246 small{font-size:13px}
+ #iceUI .sky246{padding-inline:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #iceUI.roof .won246 .medal246{animation:earned246 .56s cubic-bezier(.28,1.62,.55,1) both}
+ @keyframes earned246{from{transform:scale(.3) rotate(-28deg);opacity:.2}to{transform:scale(1) rotate(0);opacity:1}}
+}
