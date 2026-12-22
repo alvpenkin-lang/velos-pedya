@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Велос и Педя — перенос сохранения</title><style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#102b46,#10182d);color:#e9f4ff;font:16px system-ui;min-height:100dvh;display:grid;place-items:center;padding:18px}main{width:min(100%,530px);background:#173555;border:1px solid #668ba5;border-radius:22px;padding:24px}h1{font-size:25px;margin:0 0 12px}p{line-height:1.5}button,a.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;margin-top:12px;background:#57dcaf;color:#103048;font-weight:800;font-size:16px;text-align:center;text-decoration:none;cursor:pointer}button.secondary,a.secondary{background:#294d6f;color:#e7faff}#summary{color:#ffdf8c;font-weight:bold}#status{color:#fbe5aa;overflow-wrap:anywhere}
+</style></head><body><main><h1>Перенос сохранения</h1><p id="message"></p><p id="summary"></p><div id="actions"></div><p id="status" role="status"></p></main><script>
+'use strict';
+const oldOrigin='https://velos-pedya-17-2.al-v-penkin.chatgpt.site';
+const target='https://alvpenkin-lang.github.io/velos-pedya/';
+const keys=new Set(['velos-pedya-points-v1','velos-pedya-economy-v2','velos-pedya-medals-v1','velos-pedya-pepsi-v1','velos-pedya-race-cola-v1','velos-pedya-sprite-access-v1','velos-pedya-forest-seconds-v1','velos-pedya-beach-seconds-v1','velos-pedya-park-seconds-v1','vp-archivist-echo-184','vp-boss-intros-184','vp-winter-23','vp-costumes-242']);
+const allowed=k=>keys.has(k)||/^velos-pedya-[a-z0-9_-]+-race-seconds-v1$/.test(k);
+const $=id=>document.getElementById(id);
+const collect=()=>Object.fromEntries(Object.keys(localStorage).filter(allowed).map(k=>[k,localStorage.getItem(k)]));
+const parse=(s,def)=>{try{return JSON.parse(s)||def}catch{return def}};
+const count=n=>Number.isFinite(Number(n))?Number(n).toLocaleString('ru-RU'):'0';
+const show=data=>{$('summary').textContent='Очки: '+count(parse(data['velos-pedya-economy-v2'],{}).bank??data['velos-pedya-points-v1'])+' · сохранённых разделов: '+Object.keys(data).length};
+const button=(label,fn,secondary=false)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(secondary)b.className='secondary';$('actions').append(b);return b};
+const link=(label,url)=>{const a=document.createElement('a');a.textContent=label;a.href=url;a.className='btn secondary';$('actions').append(a)};
+function encode(data){const bytes=new TextEncoder().encode(JSON.stringify({version:1,data}));let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decode(s){if(s.length>2000000)throw Error('Слишком большой код');const p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(p.version!==1||!p.data||Array.isArray(p.data)||typeof p.data!=='object'||!Object.keys(p.data).length||Object.entries(p.data).some(([k,v])=>!allowed(k)||typeof v!=='string'))throw Error('Неверное сохранение');return p.data}
+try{
+ if(location.origin===oldOrigin){
+  const data=collect();show(data);$('message').textContent=Object.keys(data).length?'Открой эту страницу в браузере, где у тебя был старый прогресс. Перед переносом закрой другие вкладки с игрой.':'Здесь нет старого сохранения. Открой эту страницу на телефоне или в браузере, где были твои очки.';
+  if(Object.keys(data).length){button('Перенести в игру на GitHub',()=>{location.href=target+'transfer.html#save='+encode(data)});button('Скопировать личную ссылку переноса',async()=>{try{await navigator.clipboard.writeText(target+'transfer.html#save='+encode(data));$('status').textContent='Ссылка скопирована. Не отправляй её другим игрокам.'}catch{$('status').textContent='Не получилось скопировать. Воспользуйся кнопкой переноса.'}},true)}
+  link('Старая игра',oldOrigin+'/');
+ }else if(location.origin===new URL(target).origin){
+  const raw=location.hash.startsWith('#save=')?location.hash.slice(6):'';if(!raw){$('message').textContent='Начни перенос на старом сайте в браузере со своим сохранением.';link('Открыть старое сохранение',oldOrigin+'/transfer.html');}
+  else{const data=decode(raw);show(data);$('message').textContent='Это сохранение заменит текущий прогресс в этой копии игры. Старый сайт не изменится. Закрой другие вкладки новой игры перед переносом.';
+   button('Восстановить всё и играть',()=>{let before;try{before=collect();localStorage.setItem('vp-save-backup-transfer',JSON.stringify(before));for(const k of Object.keys(before))localStorage.removeItem(k);for(const [k,v] of Object.entries(data))localStorage.setItem(k,v);for(const [k,v] of Object.entries(data))if(localStorage.getItem(k)!==v)throw Error('Не удалось записать');location.replace(target)}catch(e){if(before){try{for(const k of Object.keys(collect()))localStorage.removeItem(k);for(const [k,v] of Object.entries(before))localStorage.setItem(k,v)}catch{}}$('status').textContent='Не удалось перенести сохранение. '+e.message}});
+   link('Отмена',target);
+  }
+ }else{$('message').textContent='Эта страница предназначена для двух официальных адресов игры.'}
+}catch(e){$('message').textContent='Не удалось прочитать сохранение. '+e.message}
+</script></body></html>
