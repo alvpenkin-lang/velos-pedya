@@ -1494,7 +1494,13 @@ window.snow23={
  tick(dt){
  if(!gear||practiceMode||!['run','fight'].includes(mode))return;
  let a=gear;if(this.on(1004)&&a.shield<power(1004)&&Math.floor(a.sec/5)<Math.floor((a.sec+dt)/5))a.shield++;a.sec+=dt;a.frozen-=dt;
- if(this.on(2)&&a.sec<power(2)&&mode==='run'){P.y=141;P.v=0;P.ground=false}
+ if(this.on(2)&&a.sec<power(2)&&mode==='run'){
+  // Suspend sled lift on the approach to a low gate. Normal gravity brings
+  // Pedya down in time to hold Prone, and flight resumes only after clearance.
+  const gate=closestGate24();
+  const landing=gate&&!gate.passed&&gate.x<=P.x+175&&gate.x+gate.w>=P.x-25;
+  if(!landing){P.y=141;P.v=0;P.ground=false}
+ }
  },
  jumps(){return power(8)-1},fast(){return this.on(0)&&gear.sec<power(0)},
  shield(){if((!this.on(1)&&!this.on(7)&&!this.on(1000)&&!this.on(1004))||!gear.shield)return false;gear.shield--;return true},
