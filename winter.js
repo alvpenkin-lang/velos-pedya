@@ -1483,6 +1483,23 @@ bus.gain.setValueAtTime(.2,t);bus.gain.setValueAtTime(.2,t+4);bus.gain.linearRam
 for(let [i,n] of [4,4,4,null,4,4,4,null,4,7,0,2,4,null,null,null,5,5,5,5,5,4,4,4,4,2,2,4,2,null,7].entries())if(n!==null)for(let h of [1,2.01,3.97]){
 let o=audio.createOscillator(),v=audio.createGain(),a=t+i*.204;o.frequency.value=523.25*2**(n/12)*h;v.gain.setValueAtTime(.0001,a);v.gain.linearRampToValueAtTime(.42/h,a+.009);v.gain.exponentialRampToValueAtTime(.0001,a+1.1);o.connect(v).connect(bus);o.start(a);o.stop(a+1.2)}
 }
+// Wooden sleigh with two curved metal runners and warm carved wood.
+function rideSled247(x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ const stroke=(pts,color,width)=>{ctx.beginPath();ctx.moveTo(...pts[0]);for(const p of pts.slice(1)){if(p.length===6)ctx.bezierCurveTo(...p);else ctx.lineTo(...p)}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
+ const runner=[[-40,17],[15,17],[34,17,43,10,43,1],[43,-3,46,-5,48,-5]];
+ const rail=(dx,dy)=>{ctx.save();ctx.translate(dx,dy);stroke(runner,'#24384a',5);stroke(runner,'#a97737',3.2);stroke(runner,'#ffe3a6',1.15);ctx.restore()};
+ rail(-5,-5);
+ for(const p of [-24,23]){stroke([[p,-1],[p+3,12]],'#382c2d',5);stroke([[p,-1],[p+3,12]],'#c78e49',2.7)}
+ const wood=ctx.createLinearGradient(0,-15,0,8);wood.addColorStop(0,'#d99c60');wood.addColorStop(.42,'#a55433');wood.addColorStop(1,'#6e3529');
+ ctx.beginPath();ctx.moveTo(-39,-10);ctx.bezierCurveTo(-42,-22,-34,-23,-30,-14);ctx.lineTo(-24,-3);ctx.lineTo(28,-3);ctx.bezierCurveTo(32,-3,36,-8,39,-11);ctx.lineTo(38,0);ctx.bezierCurveTo(34,7,28,8,18,8);ctx.lineTo(-32,8);ctx.closePath();ctx.fillStyle=wood;ctx.fill();ctx.strokeStyle='#392b31';ctx.lineWidth=2;ctx.stroke();
+ stroke([[-37,-10],[-29,2],[21,2],[34,-5]],'#f3bd72',1.8);
+ stroke([[-30,5],[24,5]],'#733c30',1);
+ rect(-27,-8,51,5,'#803f35',2);rect(-27,-8,51,1.7,'#e2bc92',1);
+ for(const p of [-23,18,30]){dot(p,2,1.35,'#523334');dot(p-.3,1.65,.65,'#ffdc98')}
+ rail(0,0);
+ ctx.restore()
+}
 let gear=null;
 window.snow23={
  reset(){
@@ -1504,33 +1521,33 @@ window.snow23={
  },
  jumps(){return power(8)-1},fast(){return this.on(0)&&gear.sec<power(0)},
  shield(){if((!this.on(1)&&!this.on(7)&&!this.on(1000)&&!this.on(1004))||!gear.shield)return false;gear.shield--;return true},
- hit(){if(!this.on(1002)&&!this.on(5))return;gear.shot++;if(this.on(1002)&&gear.shot%5===0)gear.frozen=2;else if(this.on(5)&&gear.shot%power(5)===0)gear.frozen=Math.max(.75,gear.frozen)},
+ hit(){if(!this.on(1002)&&!this.on(5))return;gear.shot++;if(this.on(1002)&&gear.shot%5===0)gear.frozen=2;else if(this.on(5)&&gear.shot%power(5)===0)gear.frozen=Math.max(.5,gear.frozen)},
  frozen(){return (this.on(5)||this.on(1002))&&gear.frozen>0},
  show(g){
  if(!gear||practiceMode||!['run','fight'].includes(mode))return;
  const prev=ctx;ctx=g;g.save();
  let y=G-P.y;
  if(this.on(7))for(let i=0;i<4;i++)rect(P.x-89,y-38+i*4,82,4,[mint,gold,ice,red][i]);
- if(this.on(8)||this.on(2)&&gear.sec<power(2)){rect(P.x-39,y,78,6,red,3);if(this.on(2)&&gear.sec<power(2))rect(P.x-38,y+9,76,4,gold,2)}
+ if(this.on(2)&&gear.sec<power(2)&&mode==='run'&&P.y>100&&!P.ground)rideSled247(P.x,y+2,1);else if(this.on(8))rect(P.x-39,y,78,6,red,3);
  if(gear.shield)txt('☃ '+gear.shield,P.x,y-106,15,ice);
  if(this.frozen()&&boss){g.strokeStyle=ice;g.lineWidth=2.5;g.beginPath();g.ellipse(boss.x,boss.y,43,47,0,0,7);g.stroke()}
  g.restore();ctx=prev
  }
 };
 const goods=[
-['⛸ Коньки',2000,'10 секунд ускорения'],
-['☃ Щит-снеговик',3500,'Поглощает три удара'],
+['⛸ Коньки',2000,'4 секунды ускорения'],
+['☃ Щит-снеговик',3500,'Поглощает один удар'],
 ['🛷 Сани',50000,'8 секунд полёта'],
-['🧲 Магнит',7500,'Собирает снежинки весь забег'],
-['🎁 Мешок',2500,'Случайный бонус в начале'],
-['🧊 Ледяная пушка',15000,'Каждый 8-й выстрел замораживает босса'],
+['🧲 Магнит',7500,'Притягивает только ближайшие снежинки'],
+['🎁 Мешок',2500,'Слабый случайный бонус в начале'],
+['🧊 Ледяная пушка',15000,'Каждый 12-й выстрел замораживает босса на полсекунды'],
 ['🎄 Волшебная ёлка',75000,'Двойной сбор на 30 секунд'],
 ['🌌 Северное сияние',7000,'Разноцветный след'],
 ['🏂 Сноуборд',24000,'Второй прыжок в воздухе'],
 ['⭐ Новогодний пак',1000000,'Все праздничные образы в обычной игре']];
 const treats=[
- ['Какао Санты',750,'+5 защит от ударов.','#b35a31'],
- ['Морозный заряд',2500,'Урон по боссу ×2.','#2983ee'],
+ ['Какао Санты',750,'+1 защита от удара.','#b35a31'],
+ ['Морозный заряд',2500,'Каждый 4-й выстрел наносит двойной урон.','#2983ee'],
  ['Звёздный пряник',50000,'Награда за босса ×2.','#dd692d']
 ];
 const legends={
@@ -1542,14 +1559,14 @@ const legends={
 };
 const num=x=>x.toLocaleString('ru-RU'),today=()=>new Date().toDateString(),cash=()=>num(save.cash)+' ❄',has=i=>save.equip.includes(i),prize=n=>n>11?(n===50?2000000:n*30000):n===11?250000:n===10?1000000:500*2**(n-1);
 const tiers={
- 0:[[10,15,20,30],'Ускорение · # с'],
- 1:[[3,5,8,12],'Защита · # ударов'],
+ 0:[[4,7,10,15],'Ускорение · # с'],
+ 1:[[1,2,3,5],'Защита · # ударов'],
  2:[[8,10,12,15],'Полёт · # с'],
- 3:[[0,50,100,250],'Автосбор · +# ❄ за снежинку'],
- 4:[[1,2,3,4],'Бонусы · #. Повторы дают щит.'],
- 5:[[8,6,4,3],'Попаданий до заморозки · #'],
+ 3:[[0,10,25,50],'Ближний магнит · +# ❄ за снежинку'],
+ 4:[[1,1,2,3],'Бонусы · #. Повторы дают щит.'],
+ 5:[[12,10,8,6],'Попаданий до заморозки · #'],
  6:[[2,3,4,5],'Сбор ×# на 30 с'],
- 7:[[0,1,2,3],'Цветной след · +# защиты'],
+ 7:[[0,0,1,2],'Цветной след · +# защиты'],
  8:[[2,3,4,5],'Прыжки подряд · #'],
  1000:[[15,25,40,60],'Защита · # ударов'],
  1001:[[10,15,25,40],'Автосбор · снежинки ×#'],
@@ -1617,7 +1634,7 @@ function close240(ok){
 function loadout(regular=false){
  const list=save.equip.filter(i=>(i<9||legends[i])&&(!regular||![3,6,1001,1003].includes(i)));
  if(list.includes(4)){
-  const pool=(regular?[0,1,2]:[0,1,2,6]).filter(i=>!list.includes(i));
+  const pool=(rank(4)>=2?(regular?[0,1,2]:[0,1,2,6]):[0,1]).filter(i=>!list.includes(i));
   for(let j=0;j<power(4);j++)list.push(pool.length?pool.splice(Math.floor(Math.random()*pool.length),1)[0]:1)
  }
  return list
@@ -2391,7 +2408,7 @@ function collisions247(r,prev,dt,speed){
   const before=o.x;
   o.x-=dt*(o.ball?o.speed||195:speed+(o.extra||0));
   if(o.flake){
-   if(has(3)||has(1001)){if(o.x<250){o.y+=(r.y+45-o.y)*dt*10;o.x-=dt*75}}
+   if(has(1001)){if(o.x<250){o.y+=(r.y+45-o.y)*dt*10;o.x-=dt*75}}else if(has(3)&&o.x<160+rank(3)*20&&o.x>90){o.y+=(r.y+45-o.y)*dt*(3+rank(3));o.x-=dt*20}
    if(Math.abs(o.x-110)<29&&Math.abs(o.y-r.y-44)<50){
     spray(o.x,442-o.y,gold);o.x=-90;
     const amount=flakes(r.twice>r.t?power(6):1,has);
@@ -3380,7 +3397,7 @@ let r=R;
 if(!r.started){
  r.started=true;
  r.snacks=treats.map((_,i)=>{if(!save.stock[i])return false;save.stock[i]--;return true});
- if(r.snacks[0])r.shield+=5;
+ if(r.snacks[0])r.shield+=1;
  if(r.snacks.some(Boolean))persist()
 }
 if(!r.training247&&has(1004)&&r.shield<power(1004)&&Math.floor(r.t/5)<Math.floor((r.t+dt)/5))r.shield++;
@@ -3420,8 +3437,8 @@ if(!r.boss&&(r.held||r.tap>0)&&r.fire<=0){
  const target=r.list.find(o=>!o.flake&&!o.rider&&o.x>103&&o.x<212);
  if(target){spray(target.x,418,target.kind==="gift"?gold:ice);target.x=-100;r.fire=.34}
 }
-if(r.boss&&!r.guard247&&(r.held||r.tap>0)&&r.fire<=0){r.fire=.155;r.shots++;if(has(1002)&&r.shots%5===0)r.ice=2;else if(has(5)&&r.shots%power(5)===0)r.ice=Math.max(r.ice,.72);
-const dmg=(has(1002)?power(1002):1)*(r.snacks[1]?2:1)*(r.open247>0?3:1);
+if(r.boss&&!r.guard247&&(r.held||r.tap>0)&&r.fire<=0){r.fire=.155;r.shots++;if(has(1002)&&r.shots%5===0)r.ice=2;else if(has(5)&&r.shots%power(5)===0)r.ice=Math.max(r.ice,.5);
+const dmg=(has(1002)?power(1002):1)*(r.snacks[1]&&r.shots%4===0?2:1)*(r.open247>0?3:1);
 if((r.boss-=dmg)<=0){wonBoss247(r);return}}
 if(collisions247(r,prevFoot247,dt,speed))return;
 r.list=r.list.filter(o=>o.x>-40);moveVelos(r,dt,speed)
@@ -3753,7 +3770,7 @@ const raceView=(()=>{
  }
 })();
 function activeEffects243(r){
- let buffs=[r.snacks?.[1]?'Урон ×2':'',r.snacks?.[2]?'Приз ×2':'',has(1003)?'+'+power(1003)+' ❄':'',has(1002)?'Посох ×'+power(1002):has(5)?'Заморозка':'',has(1001)?'Сбор ×'+power(1001):has(3)?'Магнит':'',r.twice>r.t?'Ёлка ×'+power(6):'',r.fly>r.t?'Сани':'',r.fast>r.t?'Коньки':''].filter(Boolean);
+ let buffs=[r.snacks?.[1]?'4-й выстрел ×2':'',r.snacks?.[2]?'Приз ×2':'',has(1003)?'+'+power(1003)+' ❄':'',has(1002)?'Посох ×'+power(1002):has(5)?'Заморозка':'',has(1001)?'Сбор ×'+power(1001):has(3)?'Магнит':'',r.twice>r.t?'Ёлка ×'+power(6):'',r.fly>r.t?'Сани':'',r.fast>r.t?'Коньки':''].filter(Boolean);
  return buffs
 }
 function hint243(r,ready){
@@ -3956,12 +3973,9 @@ ctx.globalAlpha=r.inv>0&&!r.down?.5:1;const airborne=r.y>8&&r.fly<=r.t;
 if(r.down)fallenPedya(r.down);
 else if(r.bend247>0)actor(false,110,y,99-44*smooth(r.bend247),false,true,r.bend247>.42?4:0);
 else actor(false,110,y,airborne?82:99,state!=="ready"&&!airborne,true,airborne&&!r.onTop247?3:0);ctx.globalAlpha=1;
-if(!r.down&&(has(8)||r.fly>r.t))at(110,y,1,()=>{
- ctx.rotate(r.fly>r.t?.035*sin(clock*7):-.12*cl(r.v/480));
- if(r.fly>r.t){
-  ribbon('#612541',4,-34,11,34,11,41,6,41,1);ribbon(gold,2,-34,10,34,10,40,6,40,1);
-  for(let j of [-23,21])ribbon('#8d2a36',4,j,0,j+4,9)
- }
+if(!r.down&&r.fly>r.t)rideSled247(110,y+2,1.04);
+else if(!r.down&&has(8))at(110,y,1,()=>{
+ ctx.rotate(-.12*cl(r.v/480));
  for(let [c,w] of [['#2e1734',8],['#e32b40',5],['#ff934a',1.5]])ribbon(c,w,-38,-4,-33,0,32,0,39,-6);
  for(let i=0;i<4;i++)ribbon(gold,2,-28+i*13,-2,-24+i*13,2)
 });
