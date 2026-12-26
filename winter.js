@@ -1321,7 +1321,7 @@ function contents240(j){
 }
 function pack240(j){
  const [name,cost,counts]=bundles240[j],owned=j===3&&save.pack;
- return '<article class="pack213 tier'+(j%3)+'"><header><div><img width="115" src="pack'+(j%3+1)+'.svg" alt=""></div><div><h3>'+name+'</h3><b>'+(counts?(log247.packs[j]?'✓ Уже в коллекции · пополнить запас':'В запас · за забег по 1 каждого вида'):'Образы навсегда')+'</b></div></header>'+contents240(j)+'<footer><strong>'+(owned?'Куплено':num(cost)+' ❄')+'</strong><button data-id="'+(owned?'9':'pack'+j)+'" '+(!owned&&save.cash<cost?'disabled':'')+'>'+(owned?save.wear?'Снять':'Надеть':'Купить')+'</button></footer></article>'
+ return '<article class="pack213 tier'+(j%3)+'"><header><div><img width="115" src="pack'+(j%3+1)+'.svg" alt=""></div><div><h3>'+name+'</h3><b>'+(counts?(log247.packs[j]?'✓ Уже в коллекции · запас: '+counts.map((n,k)=>n?treats[k][0]+' ×'+num(Number(save.stock[k])||0):'').filter(Boolean).join(' · '):'В запас · за забег по 1 каждого вида'):'Образы навсегда')+'</b></div></header>'+contents240(j)+'<footer><strong>'+(owned?'Куплено':num(cost)+' ❄')+'</strong><button data-id="'+(owned?'9':'pack'+j)+'" '+(!owned&&save.cash<cost?'disabled':'')+'>'+(owned?save.wear?'Снять':'Надеть':'Купить')+'</button></footer></article>'
 }
 function offerPack240(j){
  const [name,cost]=bundles240[j];
@@ -1333,9 +1333,12 @@ function takePack240(j){
  const [name,cost,counts]=bundles240[j];
  if(cost>save.cash||j===3&&save.pack){shop();return}
  if(j===3){buy(9);return}
+ const previous={cash:save.cash,stock:{...save.stock},purchases:save.log240.packs,packs:log247.packs.slice(),treats:log247.treats.slice()};
  save.cash-=cost;save.log240.packs++;log247.packs[j]=true;counts.forEach((n,k)=>{if(n)log247.treats[k]=true});
- counts.forEach((n,k)=>save.stock[k]=(save.stock[k]||0)+n);
- persist();shop(name+' · в запасе')
+ counts.forEach((n,k)=>save.stock[k]=(Number(save.stock[k])||0)+n);
+ try{localStorage.setItem(K,JSON.stringify(save))}catch{save.cash=previous.cash;save.stock=previous.stock;save.log240.packs=previous.purchases;log247.packs=previous.packs;log247.treats=previous.treats;shop('Покупка не сохранена. Снежинки не списаны.');return}
+ persist();tab='treats';detail242=null;
+ shop('✓ '+name+' куплен! Получено: '+counts.map((n,k)=>n?treats[k][0]+' ×'+n:'').filter(Boolean).join(' · ')+'. Ниже — весь запас.');U.scrollTop=0
 }
 function mountainRail240(d,y){
  const shift=d*.24%62;
