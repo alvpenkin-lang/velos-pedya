@@ -600,6 +600,66 @@ function icon244(id){
  };
  return '<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#321e3c" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">'+paths[id]+'</svg>'
 }
+// December advent: each door opens only on or after its Moscow calendar date.
+const adventDays2026=[
+ {d:26,f:2,b:0,reward:250000,stock:[3,0,0]},
+ {d:27,f:0,b:1,reward:500000,stock:[0,3,0]},
+ {d:28,f:4,b:0,reward:750000,stock:[0,0,2]},
+ {d:29,f:0,b:2,reward:1000000,stock:[5,5,0]},
+ {d:30,f:6,b:1,reward:1500000,stock:[0,0,5]},
+ {d:31,f:8,b:3,reward:3000000,stock:[10,10,10]}
+];
+function adventDate2026(date=new Date()){
+ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+ const v=k=>p.find(a=>a.type===k)?.value;
+ return v('year')+'-'+v('month')+'-'+v('day');
+}
+function adventUnlocked2026(q,date=adventDate2026()){return date>='2026-12-'+q.d}
+function adventState2026(){
+ if(!save.advent2026||typeof save.advent2026!=='object'||Array.isArray(save.advent2026))save.advent2026={active:0,days:{}};
+ const a=save.advent2026;if(!a.days||typeof a.days!=='object'||Array.isArray(a.days))a.days={};
+ return a
+}
+function adventDay2026(d){const a=adventState2026();return a.days[d]??={flakes:0,bosses:0,claimed:false}}
+function adventDone2026(q,p){return p.flakes>=q.f&&p.bosses>=q.b}
+function adventTick2026(kind){
+ const a=adventState2026(),q=adventDays2026.find(x=>x.d===a.active);
+ if(!q||!adventUnlocked2026(q))return;
+ const p=adventDay2026(q.d);if(p.claimed||adventDone2026(q,p))return;
+ const limit=kind==='flakes'?q.f:q.b;if(!limit)return;
+ p[kind]=Math.min(limit,(Number(p[kind])||0)+1)
+}
+function adventReady2026(){const a=adventState2026();return adventDays2026.filter(q=>adventUnlocked2026(q)&&a.days[q.d]&&!a.days[q.d].claimed&&adventDone2026(q,a.days[q.d])).length}
+function adventQuestText2026(q){return [q.f?'Собери снежинки: '+q.f:'',q.b?'Победи боссов: '+q.b:''].filter(Boolean).join(' · ')}
+function adventRewardText2026(q){return '+'+num(q.reward)+' ❄'+q.stock.map((n,i)=>n?' · '+['☕','❄️','🍪'][i]+' ×'+n:'').join('')}
+function adventPage2026(msg=''){
+ const a=adventState2026(),date=adventDate2026();
+ const cards=adventDays2026.map(q=>{
+  const p=a.days[q.d]||{flakes:0,bosses:0,claimed:false},open=adventUnlocked2026(q,date),done=adventDone2026(q,p),active=a.active===q.d;
+  const status=p.claimed?'✓ Открыто':!open?'🔒 До '+q.d+' декабря':done?'🎁 Награда готова':active?'Квест активен':'Квест не начат';
+  const progress=[q.f?'Снежинки '+Math.min(q.f,p.flakes||0)+'/'+q.f:'',q.b?'Боссы '+Math.min(q.b,p.bosses||0)+'/'+q.b:''].filter(Boolean).join(' · ');
+  const action=p.claimed?'<span style="color:#a3ffd5;font-weight:800">Получено</span>':!open?'<span style="color:#b3c4d8">Откроется '+q.d+'.12</span>':done?button('Открыть подарок','advent-claim-'+q.d,'hot'):active?button('В меню забега','home'):button('Начать квест','advent-start-'+q.d);
+  return '<article style="min-width:0;background:'+(p.claimed?'#1c554d':done?'#573f23':!open?'#263751':'#244e6b')+';border:1px solid '+(done&&!p.claimed?'#f8d980':'#7796b5')+';border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:5px"><strong style="font-size:30px;color:#ffe2a0">'+q.d+'</strong><span style="font-size:24px">'+(p.claimed?'✨':!open?'🔒':'🎁')+'</span></div><small style="font-weight:750;color:#d6e9fc">'+status+'</small><p style="margin:2px 0;color:#fff">'+adventQuestText2026(q)+'</p><small style="color:#c3ecff">'+progress+'</small><b style="color:#ffdf85"> '+adventRewardText2026(q)+'</b><div style="margin-top:auto">'+action+'</div></article>'
+ }).join('');
+ ui('store','<div class="map247" style="padding:13px"><header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2 style="font-size:19px;color:#ffe5a0">Адвент-календарь</h2></header><p>26–31 декабря · Выполни квест, чтобы открыть подарок. Можно пройти пропущенные дни позже. Тренировки не считаются.</p>'+(msg?'<p role="status" style="color:#a3ffd5;font-weight:800">'+msg+'</p>':'')+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards+'</div></div>')
+}
+function adventStart2026(d){
+ const q=adventDays2026.find(x=>x.d===d);if(!q||!adventUnlocked2026(q))return;
+ const p=adventDay2026(d);if(p.claimed||adventDone2026(q,p))return;
+ adventState2026().active=d;persist();adventPage2026('Квест '+d+' декабря начат! Играй в обычном зимнем забеге.')
+}
+function adventClaim2026(d){
+ const q=adventDays2026.find(x=>x.d===d);if(!q||!adventUnlocked2026(q))return;
+ const a=adventState2026(),p=adventDay2026(d);if(p.claimed||!adventDone2026(q,p))return;
+ let stored;try{stored=JSON.parse(localStorage.getItem(K)||'null')}catch{adventPage2026('Не удалось прочитать сохранение.');return}
+ if(stored?.advent2026?.days?.[d]?.claimed){adventPage2026('Эта награда уже получена в другой вкладке. Обнови игру.');return}
+ if(stored&&stored.cash!==save.cash){adventPage2026('Сохранение изменилось в другой вкладке. Обнови игру перед получением.');return}
+ const beforeCash=save.cash,beforeStock={...save.stock},beforeActive=a.active;
+ save.cash+=q.reward;q.stock.forEach((n,i)=>{if(n)save.stock[i]=(save.stock[i]||0)+n});p.claimed=true;if(a.active===d)a.active=0;
+ try{localStorage.setItem(K,JSON.stringify(save));const check=JSON.parse(localStorage.getItem(K));if(!check?.advent2026?.days?.[d]?.claimed||check.cash!==save.cash)throw Error('save')}
+ catch{save.cash=beforeCash;save.stock=beforeStock;p.claimed=false;a.active=beforeActive;adventPage2026('Не удалось сохранить награду. Попробуй ещё раз.');return}
+ adventPage2026('Подарок получен! '+adventRewardText2026(q))
+}
 function home(msg=''){
  save.seen=true;save.story240=true;persist();time=0;
  if(news242)msg=[msg,rewardText242()].filter(Boolean).join(' · ');
@@ -610,6 +670,7 @@ function home(msg=''){
  (msg?'<p class="note244" role="status">'+msg+'</p>':'')+
  '<div class="action244">'+button(icon244('run')+'<span>Играть</span><b>'+target+'</b>','run','gold244')+
  '<div class="grid244">'+nav.map(([k,name])=>button(icon244(k)+'<span>'+name+'</span>',k,'tile244 '+k+'244'+(k==='gift'&&!claimed?' new244':''))).join('')+'</div>'+
+ '<div style="margin:8px 0">'+button('🎁 Адвент-календарь · 26–31 декабря'+(adventReady2026()?' · '+adventReady2026()+' готово!':''),'advent2026','gold244')+'</div>'+
  '<div class="bar245">'+button(icon244('film')+'Заставка','intro','film244')+button('Этапы','map247','film244')+button('Мини-игры','minis247','film244')+'</div>'+'</div></div>')
 }
 function showLooks244(turn=0){
@@ -2385,6 +2446,7 @@ function drawFight247(r,y){
 function wonBoss247(r){
  if(r.training247){practiceResult247(true);return}
  const amount=Math.round(prize(r.n)*(r.snacks[2]?1.25:1));
+ adventTick2026('bosses');
  if(!stageWins247().includes(r.n))stageWins247().push(r.n);
  if(r.n===lastStage247&&r.damage247===0)log247.secret=true;
  save.cash+=amount;
@@ -2412,7 +2474,7 @@ function collisions247(r,prev,dt,speed){
    if(Math.abs(o.x-110)<29&&Math.abs(o.y-r.y-44)<50){
     spray(o.x,442-o.y,gold);o.x=-90;
     const amount=flakes(r.twice>r.t?power(6):1,has);
-    save.log240.flakes++;save.cash+=amount;persist();r.toast='+'+num(amount)+' ❄'+(news242?'  ·  '+rewardText242():'');r.until=r.t+1.6
+    save.log240.flakes++;if(!r.training247)adventTick2026('flakes');save.cash+=amount;persist();r.toast='+'+num(amount)+' ❄'+(news242?'  ·  '+rewardText242():'');r.until=r.t+1.6
    }
    continue
   }
@@ -3989,6 +4051,8 @@ function intro(){time=-4.4;D.hidden=false;try{audio??=new AudioContext();audio.r
 function pause(){if(!R.training247)persist();R.held=R.duck247=false;R.attackPointer247=R.duckPointer247=null;ui('home','<div class="iceStack"><strong>Пауза · Этап '+R.n+' · '+cash()+'</strong>'+button('Продолжить','continue','hot')+button('Закончить забег','home')+'</div>')}
 function act(id){
  if(!id)return;
+ if(id==='advent2026'&&state==='home'){adventPage2026();return}
+ if(state==='store'&&/^advent-(start|claim)-(26|27|28|29|30|31)$/.test(id)){const [,action,day]=id.split('-');if(action==='start')adventStart2026(+day);else adventClaim2026(+day);return}
  if(id==='bag247'){window.openBag247?.('winter');return}
  if(id==='bossPractice247'){practiceMenu247();return}
  if(state==='mini'){miniAct247(id);return}
