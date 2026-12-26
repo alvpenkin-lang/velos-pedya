@@ -1548,7 +1548,7 @@ const goods=[
 const treats=[
  ['Какао Санты',750,'+1 защита от удара.','#b35a31'],
  ['Морозный заряд',2500,'Каждый 4-й выстрел наносит двойной урон.','#2983ee'],
- ['Звёздный пряник',50000,'Награда за босса ×2.','#dd692d']
+ ['Звёздный пряник',50000,'Награда за босса +25%.','#dd692d']
 ];
 const legends={
  1003:['👑 Корона Полярной звезды',5000000,'Каждая пойманная снежинка приносит ещё 500 ❄ в зимнем забеге.'],
@@ -2384,7 +2384,7 @@ function drawFight247(r,y){
 }
 function wonBoss247(r){
  if(r.training247){practiceResult247(true);return}
- const amount=prize(r.n)*(r.snacks[2]?2:1);
+ const amount=Math.round(prize(r.n)*(r.snacks[2]?1.25:1));
  if(!stageWins247().includes(r.n))stageWins247().push(r.n);
  if(r.n===lastStage247&&r.damage247===0)log247.secret=true;
  save.cash+=amount;
@@ -3770,7 +3770,7 @@ const raceView=(()=>{
  }
 })();
 function activeEffects243(r){
- let buffs=[r.snacks?.[1]?'4-й выстрел ×2':'',r.snacks?.[2]?'Приз ×2':'',has(1003)?'+'+power(1003)+' ❄':'',has(1002)?'Посох ×'+power(1002):has(5)?'Заморозка':'',has(1001)?'Сбор ×'+power(1001):has(3)?'Магнит':'',r.twice>r.t?'Ёлка ×'+power(6):'',r.fly>r.t?'Сани':'',r.fast>r.t?'Коньки':''].filter(Boolean);
+ let buffs=[r.snacks?.[1]?'4-й выстрел ×2':'',r.snacks?.[2]?'Приз +25%':'',has(1003)?'+'+power(1003)+' ❄':'',has(1002)?'Посох ×'+power(1002):has(5)?'Заморозка':'',has(1001)?'Сбор ×'+power(1001):has(3)?'Магнит':'',r.twice>r.t?'Ёлка ×'+power(6):'',r.fly>r.t?'Сани':'',r.fast>r.t?'Коньки':''].filter(Boolean);
  return buffs
 }
 function hint243(r,ready){
