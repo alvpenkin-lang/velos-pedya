@@ -763,8 +763,8 @@ else ctx.drawImage(art,n%10*192,Math.floor(n/10)*192,192,192,0,0,192,192)
 })}
 function pair(){
  const u=cl((clock%3.4-.5)/.84),lift=4*u*(1-u);
- for(const [x,w] of [[86,59],[188,37-13*lift]])at(x,455,1,()=>{ctx.scale(1,.15);dot(0,0,w,'#0f4b7738')});
- actor(true,87,456,169);actor(false,188,458-64*lift,131-21*lift,false,true,lift>.08?3:0)
+ for(const [x,w] of [[86,59-13*lift],[188,37-13*lift]])at(x,455,1,()=>{ctx.scale(1,.15);dot(0,0,w,'#0f4b7738')});
+ actor(true,87,456-64*lift,169-21*lift,false,true,lift>.08?3:0);actor(false,188,458-64*lift,131-21*lift,false,true,lift>.08?3:0)
 }
 function door(x,y,w,h){rect(x,y,w,h,'#562943',5);rect(x+4,y+4,w-8,h-8,grad(y,h,'#aa493a','#6c2339'),4);for(let i=0;i<2;i++){rect(x+10,y+10+i*h/2,w-20,h/2-20,'#ffb454',4);rect(x+13,y+13+i*h/2,w-26,h/2-26,'#8d3041',5)}dot(x+w-14,y+h/2,7,gold)}
 function ribbon(c,w,...points){
@@ -1577,7 +1577,7 @@ window.snow23={
   // Pedya down in time to hold Prone, and flight resumes only after clearance.
   const gate=closestGate24();
   const landing=gate&&!gate.passed&&gate.x<=P.x+175&&gate.x+gate.w>=P.x-25;
-  if(!landing){P.y=141;P.v=0;P.ground=false}
+  if(!landing){P.y=V.y=141;P.v=V.v=0;P.ground=V.ground=false}
  }
  },
  jumps(){return power(8)-1},fast(){return this.on(0)&&gear.sec<power(0)},
@@ -1589,7 +1589,9 @@ window.snow23={
  const prev=ctx;ctx=g;g.save();
  let y=G-P.y;
  if(this.on(7))for(let i=0;i<4;i++)rect(P.x-89,y-38+i*4,82,4,[mint,gold,ice,red][i]);
- if(this.on(2)&&gear.sec<power(2)&&mode==='run'&&P.y>100&&!P.ground)rideSled247(P.x,y+2,1);else if(this.on(8))rect(P.x-39,y,78,6,red,3);
+ if(this.on(2)&&gear.sec<power(2)&&mode==='run'&&P.y>100&&!P.ground){
+   rideSled247(V.x,G-V.y+2,1.15);rideSled247(P.x,y+2,1);
+ }else if(this.on(8)){rect(V.x-45,G-V.y,90,6,red,3);rect(P.x-39,y,78,6,red,3);}
  if(gear.shield)txt('☃ '+gear.shield,P.x,y-106,15,ice);
  if(this.frozen()&&boss){g.strokeStyle=ice;g.lineWidth=2.5;g.beginPath();g.ellipse(boss.x,boss.y,43,47,0,0,7);g.stroke()}
  g.restore();ctx=prev
@@ -2964,7 +2966,7 @@ function drawMini247(){
    rect(30+i*18,512-h,8,h,i%2?'#1986ac':'#1b54a0',3)
   }
   for(const x of [137,249])at(x,468,1,()=>{ctx.scale(1,.15);dot(0,0,39-lift*10,'#225d904c')});
-  actor(true,137,469-lift*21,112,!!lift);
+  actor(true,137,469-lift*48,112,false,true,lift>.08?3:0);
   actor(false,249,468-lift*48,91,false,true,lift>.08?3:0)
  }
  if(m.flash>0){
@@ -3429,16 +3431,9 @@ function fallenPedya(f){
 }
 function velosX(r){return 110-75*r.gap/112}
 function moveVelos(r,dt,speed){
- if(speed&&r.velosY===0){
-  const x=velosX(r);
-  for(const o of r.list){
-   if(o.flake||o.ball||o.velosJumped||o.x<=x)continue;
-   const approach=speed+(o.extra||0);
-   if(o.x-x<=approach*.34){o.velosJumped=true;r.velosV=720;break}
-  }
- }
- r.velosV-=1900*dt;r.velosY+=r.velosV*dt;
- if(r.velosY<=0)r.velosY=r.velosV=0
+ // Mirror Pedya's motions; preserve the chase when Pedya falls.
+ if(r.down){r.velosY=r.velosV=0;return}
+ r.velosY=r.y;r.velosV=r.v;
 }
 function step(dt){
  if(R.down){
@@ -3503,8 +3498,10 @@ if(!r.boss&&(r.held||r.tap>0)&&r.fire<=0){
 if(r.boss&&!r.guard247&&(r.held||r.tap>0)&&r.fire<=0){r.fire=.155;r.shots++;if(has(1002)&&r.shots%5===0)r.ice=2;else if(has(5)&&r.shots%power(5)===0)r.ice=Math.max(r.ice,.72);
 const dmg=(has(1002)?power(1002):1)*(r.snacks[1]&&r.shots%4===0?2:1)*(r.open247>0?3:1);
 if((r.boss-=dmg)<=0){wonBoss247(r);return}}
-if(collisions247(r,prevFoot247,dt,speed))return;
-r.list=r.list.filter(o=>o.x>-40);moveVelos(r,dt,speed)
+const stopped=collisions247(r,prevFoot247,dt,speed);
+moveVelos(r,dt,speed);
+if(stopped)return;
+r.list=r.list.filter(o=>o.x>-40)
 }
 function summit(x,y,z){
  at(x,y,z,()=>{
@@ -4014,6 +4011,13 @@ function trophy(n){
  paths.push('<path fill="#f59332" d="M5 18L24 34L40 8L56 34L75 18L64 62H16Z"/><path fill="#ffe976" d="M16 54H64V66H16Z"/><path fill="#35ecff" d="M40 24L51 38L40 51L29 38Z"/>','<circle cx="40" cy="13" r="8" fill="#ef4056"/><circle cx="40" cy="62" r="10" fill="#ff9955"/><path fill="#ffd051" d="M10 58Q20 51 20 33C20 9 60 9 60 33Q60 51 70 58Z"/><path stroke="#ae5018" stroke-width="6" d="M18 50H62"/><path d="M31 24L27 39" stroke-width="5"/>');
  return '<svg aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="#e7ffff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">'+paths[n-1000]+'</svg>'
 }
+function drawWinterBoardMirror(x,y,scale,v){
+ at(x,y,scale,()=>{
+  ctx.rotate(-.12*cl(v/480));
+  for(const [c,w] of [['#2e1734',8],['#e32b40',5],['#ff934a',1.5]])ribbon(c,w,-38,-4,-33,0,32,0,39,-6);
+  for(let i=0;i<4;i++)ribbon(gold,2,-28+i*13,-2,-24+i*13,2)
+ });
+}
 function play(){
 let r=R;racePanel(r);powder(r);
 if(r.boss){
@@ -4030,18 +4034,18 @@ if(!r.boss&&r.held)at(156,411-r.y,1,()=>{
  star(0,0,12+3*sin(clock*16),gold);star(0,0,6,white)
 });
 let y=446-r.y;if(has(7))for(let j=0;j<5;j++)rect(0,y-35+j*6,94,6,[red,gold,mint,ice,'#ad61ff'][j]);
-const jumping=r.velosY>0;
-actor(true,velosX(r),446-r.velosY,jumping?97:116,state!=="ready"&&!jumping,true,jumping?3:0);
+const vx=velosX(r),vy=446-r.velosY;
+const airborneVelos=!r.down&&r.y>8&&r.fly<=r.t;
+if(!r.down&&r.bend247>0)actor(true,vx,vy,116-52*smooth(r.bend247),false,true,r.bend247>.42?4:0);
+else actor(true,vx,vy,airborneVelos?97:116,state!=="ready"&&!airborneVelos,true,airborneVelos&&!r.onTop247?3:0);
+if(!r.down&&r.fly>r.t)rideSled247(vx,vy+2,1.15);
+else if(!r.down&&has(8))drawWinterBoardMirror(vx,vy,1.13,r.v);
 ctx.globalAlpha=r.inv>0&&!r.down?.5:1;const airborne=r.y>8&&r.fly<=r.t;
 if(r.down)fallenPedya(r.down);
 else if(r.bend247>0)actor(false,110,y,99-44*smooth(r.bend247),false,true,r.bend247>.42?4:0);
 else actor(false,110,y,airborne?82:99,state!=="ready"&&!airborne,true,airborne&&!r.onTop247?3:0);ctx.globalAlpha=1;
 if(!r.down&&r.fly>r.t)rideSled247(110,y+2,1.04);
-else if(!r.down&&has(8))at(110,y,1,()=>{
- ctx.rotate(-.12*cl(r.v/480));
- for(let [c,w] of [['#2e1734',8],['#e32b40',5],['#ff934a',1.5]])ribbon(c,w,-38,-4,-33,0,32,0,39,-6);
- for(let i=0;i<4;i++)ribbon(gold,2,-28+i*13,-2,-24+i*13,2)
-});
+else if(!r.down&&has(8))drawWinterBoardMirror(110,y,1,r.v);
 if(!r.down){
   glitter(r);breath242(velosX(r),446-r.velosY,true,clock);breath242(110,y+44*r.bend247,false,clock)
 }
