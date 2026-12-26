@@ -641,7 +641,7 @@ function adventPage2026(msg=''){
   const action=p.claimed?'<span style="color:#a3ffd5;font-weight:800">Получено</span>':!open?'<span style="color:#b3c4d8">Откроется '+q.d+'.12</span>':done?button('Открыть подарок','advent-claim-'+q.d,'hot'):active?button('В меню забега','home'):button('Начать квест','advent-start-'+q.d);
   return '<article style="min-width:0;background:'+(p.claimed?'#1c554d':done?'#573f23':!open?'#263751':'#244e6b')+';border:1px solid '+(done&&!p.claimed?'#f8d980':'#7796b5')+';border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:5px"><strong style="font-size:30px;color:#ffe2a0">'+q.d+'</strong><span style="font-size:24px">'+(p.claimed?'✨':!open?'🔒':'🎁')+'</span></div><small style="font-weight:750;color:#d6e9fc">'+status+'</small><p style="margin:2px 0;color:#fff">'+adventQuestText2026(q)+'</p><small style="color:#c3ecff">'+(p.claimed?'Задание уже выполнено':progress)+'</small><b style="color:#ffdf85"> '+adventRewardText2026(q)+'</b><div style="margin-top:auto">'+action+'</div></article>'
  }).join('');
- ui('store','<div class="map247" style="padding:13px"><header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2 style="font-size:19px;color:#ffe5a0">Адвент-календарь</h2></header><p>26–31 декабря · Выполни квест, чтобы открыть подарок. Можно пройти пропущенные дни позже. Тренировки не считаются. Победа без попаданий: ни одного удара за весь забег, даже в щит.</p>'+(msg?'<p role="status" style="color:#a3ffd5;font-weight:800">'+msg+'</p>':'')+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards+'</div></div>')
+ ui('store','<div class="map247" style="padding:13px"><header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2 style="font-size:19px;color:#ffe5a0">Педный календарь</h2></header><p>26–31 декабря · Выполни квест, чтобы открыть подарок. Можно пройти пропущенные дни позже. Тренировки не считаются. Победа без попаданий: ни одного удара за весь забег, даже в щит.</p>'+(msg?'<p role="status" style="color:#a3ffd5;font-weight:800">'+msg+'</p>':'')+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards+'</div></div>')
 }
 function adventStart2026(d){
  const q=adventDays2026.find(x=>x.d===d);if(!q||!adventUnlocked2026(q))return;
@@ -670,7 +670,7 @@ function home(msg=''){
  (msg?'<p class="note244" role="status">'+msg+'</p>':'')+
  '<div class="action244">'+button(icon244('run')+'<span>Играть</span><b>'+target+'</b>','run','gold244')+
  '<div class="grid244">'+nav.map(([k,name])=>button(icon244(k)+'<span>'+name+'</span>',k,'tile244 '+k+'244'+(k==='gift'&&!claimed?' new244':''))).join('')+'</div>'+
- '<div style="margin:8px 0">'+button('🎁 Адвент-календарь · 26–31 декабря'+(adventReady2026()?' · '+adventReady2026()+' готово!':''),'advent2026','gold244')+'</div>'+
+ '<div style="margin:8px 0">'+button('🎁 Педный календарь · 26–31 декабря'+(adventReady2026()?' · '+adventReady2026()+' готово!':''),'advent2026','gold244')+'</div>'+
  '<div class="bar245">'+button(icon244('film')+'Заставка','intro','film244')+button('Этапы','map247','film244')+button('Мини-игры','minis247','film244')+'</div>'+'</div></div>')
 }
 function showLooks244(turn=0){
