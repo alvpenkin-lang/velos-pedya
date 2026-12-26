@@ -1545,7 +1545,7 @@ for(let [i,n] of [4,4,4,null,4,4,4,null,4,7,0,2,4,null,null,null,5,5,5,5,5,4,4,4
 let o=audio.createOscillator(),v=audio.createGain(),a=t+i*.204;o.frequency.value=523.25*2**(n/12)*h;v.gain.setValueAtTime(.0001,a);v.gain.linearRampToValueAtTime(.42/h,a+.009);v.gain.exponentialRampToValueAtTime(.0001,a+1.1);o.connect(v).connect(bus);o.start(a);o.stop(a+1.2)}
 }
 // Wooden sleigh with two curved metal runners and warm carved wood.
-function rideSled247(x,y,scale=1){
+function rideSled247(x,y,scale=1,passenger=null){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
  const stroke=(pts,color,width)=>{ctx.beginPath();ctx.moveTo(...pts[0]);for(const p of pts.slice(1)){if(p.length===6)ctx.bezierCurveTo(...p);else ctx.lineTo(...p)}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
  const runner=[[-40,17],[15,17],[34,17,43,10,43,1],[43,-3,46,-5,48,-5]];
@@ -1559,7 +1559,24 @@ function rideSled247(x,y,scale=1){
  rect(-27,-8,51,5,'#803f35',2);rect(-27,-8,51,1.7,'#e2bc92',1);
  for(const p of [-23,18,30]){dot(p,2,1.35,'#523334');dot(p-.3,1.65,.65,'#ffdc98')}
  rail(0,0);
+ if(passenger){
+  passenger();
+  // Front sideboard conceals the seated passenger's lower legs.
+  ctx.beginPath();ctx.moveTo(-38,-13);ctx.quadraticCurveTo(-22,-5,26,-8);ctx.quadraticCurveTo(36,-10,39,-16);ctx.lineTo(37,2);ctx.quadraticCurveTo(25,10,-32,7);ctx.closePath();ctx.fillStyle=wood;ctx.fill();ctx.strokeStyle='#392b31';ctx.lineWidth=2;ctx.stroke();
+  stroke([[-37,-12],[-20,-5],[26,-7],[38,-14]],'#ffe0a1',2);
+ }
  ctx.restore()
+}
+function seatedSled247(x,y,big,drawBody){
+ rideSled247(x,y,big?1.15:1.04,()=>{
+  ctx.save();ctx.beginPath();ctx.rect(-75,-140,150,123);ctx.clip();
+  drawBody(-9,18,big?105:94,0);ctx.restore();
+  for(const off of [0,6]){
+   ribbon('#172534',13,-10+off,-19,12+off,-21,21+off,-6);
+   ribbon('#426d9d',9,-10+off,-19,12+off,-21,21+off,-6);
+   rect(15+off,-10,16,8,'#263647',3);
+  }
+ });
 }
 let gear=null;
 window.snow23={
@@ -1584,14 +1601,29 @@ window.snow23={
  shield(){if((!this.on(1)&&!this.on(7)&&!this.on(1000)&&!this.on(1004))||!gear.shield)return false;gear.shield--;return true},
  hit(){if(!this.on(1002)&&!this.on(5))return;gear.shot++;if(this.on(1002)&&gear.shot%5===0)gear.frozen=2;else if(this.on(5)&&gear.shot%power(5)===0)gear.frozen=Math.max(.75,gear.frozen)},
  frozen(){return (this.on(5)||this.on(1002))&&gear.frozen>0},
+ drawRider(g,h,big){
+  if(!gear||practiceMode||mode!=='run'||(h!==P&&h!==V))return false;
+  const sled=this.on(2)&&gear.sec<power(2)&&h.y>100&&!h.ground;
+  const board=this.on(8)&&!isDucking();
+  if(!sled&&!board)return false;
+  const prev=ctx;ctx=g;
+  try{
+   const body=(x,y,height,pose)=>{
+    const frame=(big?velosFrames:pedyaFrames)[pose]||(big?velosFrames:pedyaFrames)[0];
+    if(frame){const width=height*frame.width/frame.height;dressFrame(frame,big,pose,false,x-width/2,y-height,width,height)}
+    else actor(big,x,y,height,false,false,0);
+   };
+   if(sled)seatedSled247(h.x,G-h.y+2,big,body);
+   else winterGlide247(h.x,G-h.y+5,big,'board',h.v,0,body);
+   return true;
+  }finally{ctx=prev}
+ },
  show(g){
  if(!gear||practiceMode||!['run','fight'].includes(mode))return;
  const prev=ctx;ctx=g;g.save();
  let y=G-P.y;
  if(this.on(7))for(let i=0;i<4;i++)rect(P.x-89,y-38+i*4,82,4,[mint,gold,ice,red][i]);
- if(this.on(2)&&gear.sec<power(2)&&mode==='run'&&P.y>100&&!P.ground){
-   rideSled247(V.x,G-V.y+2,1.15);rideSled247(P.x,y+2,1);
- }else if(this.on(8)){rect(V.x-45,G-V.y,90,6,red,3);rect(P.x-39,y,78,6,red,3);}
+ // Vehicles are rendered together with their passengers in drawRider.
  if(gear.shield)txt('☃ '+gear.shield,P.x,y-106,15,ice);
  if(this.frozen()&&boss){g.strokeStyle=ice;g.lineWidth=2.5;g.beginPath();g.ellipse(boss.x,boss.y,43,47,0,0,7);g.stroke()}
  g.restore();ctx=prev
@@ -3431,9 +3463,21 @@ function fallenPedya(f){
 }
 function velosX(r){return 110-75*r.gap/112}
 function moveVelos(r,dt,speed){
- // Mirror Pedya's motions; preserve the chase when Pedya falls.
- if(r.down){r.velosY=r.velosV=0;return}
- r.velosY=r.y;r.velosV=r.v;
+ if(r.down){r.velosBend=0;r.velosY=r.velosV=0;return}
+ if(r.fly>r.t){r.velosBend=0;r.velosY=122;r.velosV=0;return}
+ const x=velosX(r);
+ const duck=r.list.some(o=>o.ball&&o.high&&o.x>x-8&&o.x<x+100);
+ r.velosBend=cl((r.velosBend||0)+(duck&&r.velosY===0?1:-1)*dt*9);
+ if(speed&&r.velosY===0&&!duck){
+  const o=r.list.find(o=>{
+   if(o.flake||o.velosJumped||o.x<=x||o.ball&&o.high)return false;
+   const approach=o.ball?(o.speed||195):speed+(o.extra||0);
+   return o.x-x-(o.ball?8:width247(o))<=approach*.30;
+  });
+  if(o){o.velosJumped=true;r.velosV=740;}
+ }
+ r.velosV-=1900*dt;r.velosY+=r.velosV*dt;
+ if(r.velosY<=0)r.velosY=r.velosV=0
 }
 function step(dt){
  if(R.down){
@@ -3964,7 +4008,8 @@ function breath242(x,y,big,t){
 }
 function powder(r){
  // Imprints and little puffs follow foot contact in world coordinates.
- if(state==='run'&&!r.down){
+ if(r.fly>r.t||has(8)||r.fast>r.t)r.marks=[];
+ if(state==='run'&&!r.down&&r.fly<=r.t&&!has(8)&&r.fast<=r.t){
   const marks=r.marks??=[];
   for(const [x,y,big] of [[110,r.y,false],[velosX(r),r.velosY,true]]){
    const key=big?'bigStep':'littleStep',id=Math.floor(r.d/(big?65:60));
@@ -4011,11 +4056,32 @@ function trophy(n){
  paths.push('<path fill="#f59332" d="M5 18L24 34L40 8L56 34L75 18L64 62H16Z"/><path fill="#ffe976" d="M16 54H64V66H16Z"/><path fill="#35ecff" d="M40 24L51 38L40 51L29 38Z"/>','<circle cx="40" cy="13" r="8" fill="#ef4056"/><circle cx="40" cy="62" r="10" fill="#ff9955"/><path fill="#ffd051" d="M10 58Q20 51 20 33C20 9 60 9 60 33Q60 51 70 58Z"/><path stroke="#ae5018" stroke-width="6" d="M18 50H62"/><path d="M31 24L27 39" stroke-width="5"/>');
  return '<svg aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="#e7ffff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">'+paths[n-1000]+'</svg>'
 }
-function drawWinterBoardMirror(x,y,scale,v){
- at(x,y,scale,()=>{
-  ctx.rotate(-.12*cl(v/480));
-  for(const [c,w] of [['#2e1734',8],['#e32b40',5],['#ff934a',1.5]])ribbon(c,w,-38,-4,-33,0,32,0,39,-6);
-  for(let i=0;i<4;i++)ribbon(gold,2,-28+i*13,-2,-24+i*13,2)
+function winterGlide247(x,y,big,kind,v,bend,drawBody){
+ const size=big?1.12:1,board=kind==='board';
+ at(x,y,size,()=>{
+  ctx.rotate(-.10*Math.max(-1,Math.min(1,v/540)));
+  const ink='#19283b',accent=big?'#ffb24d':'#48d9dc';
+  if(board){
+   ctx.beginPath();ctx.moveTo(-34,-6);ctx.quadraticCurveTo(-39,-7,-42,-13);ctx.quadraticCurveTo(-45,-1,-32,2);ctx.lineTo(33,2);ctx.quadraticCurveTo(45,0,45,-12);ctx.quadraticCurveTo(40,-6,33,-6);ctx.closePath();
+   ctx.fillStyle=grad(-12,14,'#eafaff',accent,'#1c466e');ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
+   ribbon('#faffff',1.5,-30,-3,31,-3);
+   for(const dx of [-28,25])ribbon('#faffff',2,dx,-5,dx+6,0);
+  }else{
+   for(const dx of [-12,12]){
+    rect(dx-10,-3,23,3,'#1c3853',1.5);rect(dx-10,-1,23,1.5,'#d9f6ff',1);
+    rect(dx-5,-6,3,4,accent,1);rect(dx+6,-6,3,4,accent,1);
+   }
+  }
+  const pelvis=-23+9*bend;
+  ctx.save();ctx.beginPath();ctx.rect(-65,-130,130,130+pelvis);ctx.clip();
+  drawBody(-4,12+8*bend,94,0);ctx.restore();
+  for(const dx of [-12,12]){
+   ribbon(ink,13,-3,pelvis,dx+4,-15,dx,-9);
+   ribbon('#345f99',9,-3,pelvis,dx+4,-15,dx,-9);
+   rect(dx-7,-12,16,10,ink,3);rect(dx-6,-11,13,7,'#485667',2);
+   ribbon(accent,2,dx-4,-9,dx+4,-9);
+   if(board){rect(dx-9,-4,19,4,'#152d47',1.5);rect(dx-5,-10,3,7,'#b9e9f0',1);}
+  }
  });
 }
 function play(){
@@ -4035,19 +4101,26 @@ if(!r.boss&&r.held)at(156,411-r.y,1,()=>{
 });
 let y=446-r.y;if(has(7))for(let j=0;j<5;j++)rect(0,y-35+j*6,94,6,[red,gold,mint,ice,'#ad61ff'][j]);
 const vx=velosX(r),vy=446-r.velosY;
-const airborneVelos=!r.down&&r.y>8&&r.fly<=r.t;
-if(!r.down&&r.bend247>0)actor(true,vx,vy,116-52*smooth(r.bend247),false,true,r.bend247>.42?4:0);
-else actor(true,vx,vy,airborneVelos?97:116,state!=="ready"&&!airborneVelos,true,airborneVelos&&!r.onTop247?3:0);
-if(!r.down&&r.fly>r.t)rideSled247(vx,vy+2,1.15);
-else if(!r.down&&has(8))drawWinterBoardMirror(vx,vy,1.13,r.v);
-ctx.globalAlpha=r.inv>0&&!r.down?.5:1;const airborne=r.y>8&&r.fly<=r.t;
-if(r.down)fallenPedya(r.down);
-else if(r.bend247>0)actor(false,110,y,99-44*smooth(r.bend247),false,true,r.bend247>.42?4:0);
-else actor(false,110,y,airborne?82:99,state!=="ready"&&!airborne,true,airborne&&!r.onTop247?3:0);ctx.globalAlpha=1;
-if(!r.down&&r.fly>r.t)rideSled247(110,y+2,1.04);
-else if(!r.down&&has(8))drawWinterBoardMirror(110,y,1,r.v);
-if(!r.down){
-  glitter(r);breath242(velosX(r),446-r.velosY,true,clock);breath242(110,y+44*r.bend247,false,clock)
+const airborneVelos=r.velosY>8,velosBend=r.velosBend||0;
+ const vBody=(x,y,height,pose)=>actor(true,x,y,height,false,true,pose);
+ const pBody=(x,y,height,pose)=>actor(false,x,y,height,false,true,pose);
+ const sled=!r.down&&r.fly>r.t;
+ const glide=!r.down&&(has(8)||r.fast>r.t);
+ const kind=has(8)?'board':'skate';
+ if(sled)seatedSled247(vx,vy+2,true,vBody);
+ else if(glide)winterGlide247(vx,vy,true,kind,r.velosV,velosBend,vBody);
+ else if(!r.down&&velosBend>0)actor(true,vx,vy,116-52*smooth(velosBend),false,true,velosBend>.42?4:0);
+ else actor(true,vx,vy,airborneVelos?97:116,state!=="ready"&&!airborneVelos,true,airborneVelos?3:0);
+ ctx.globalAlpha=r.inv>0&&!r.down?.5:1;
+ const airborne=r.y>8;
+ if(r.down)fallenPedya(r.down);
+ else if(sled)seatedSled247(110,y+2,false,pBody);
+ else if(glide)winterGlide247(110,y,false,kind,r.v,r.bend247,pBody);
+ else if(r.bend247>0)actor(false,110,y,99-44*smooth(r.bend247),false,true,r.bend247>.42?4:0);
+ else actor(false,110,y,airborne?82:99,state!=="ready"&&!airborne,true,airborne&&!r.onTop247?3:0);
+ ctx.globalAlpha=1;
+ if(!r.down){
+   glitter(r);breath242(velosX(r),446-r.velosY,true,clock);breath242(110,y+44*r.bend247,false,clock)
 }
 if(r.until>r.t){let h=Math.max(211,y-139-12*(1.6-r.until+r.t)),wide=r.toast.length>14;ctx.font='900 '+(wide?14:17)+'px sans-serif';const w=Math.min(370,Math.max(112,ctx.measureText(r.toast).width+26));rect(9,h-20,w,30,navy,14);txt(r.toast,9+w/2,h+1,wide?14:17,gold)}
 ctx.restore()
