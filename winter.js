@@ -602,12 +602,12 @@ function icon244(id){
 }
 // December advent: each door opens only on or after its Moscow calendar date.
 const adventDays2026=[
- {d:26,f:2,b:0,reward:250000,stock:[3,0,0]},
- {d:27,f:0,b:1,reward:500000,stock:[0,3,0]},
- {d:28,f:4,b:0,reward:750000,stock:[0,0,2]},
- {d:29,f:0,b:2,reward:1000000,stock:[5,5,0]},
- {d:30,f:6,b:1,reward:1500000,stock:[0,0,5]},
- {d:31,f:8,b:3,reward:3000000,stock:[10,10,10]}
+ {d:26,f:10,b:3,p:0,min:0,reward:250000,stock:[3,0,0]},
+ {d:27,f:15,b:4,p:0,min:0,reward:500000,stock:[0,3,0]},
+ {d:28,f:20,b:5,p:0,min:0,reward:750000,stock:[0,0,2]},
+ {d:29,f:25,b:6,p:1,min:5,reward:1000000,stock:[5,5,0]},
+ {d:30,f:35,b:8,p:2,min:8,reward:1500000,stock:[0,0,5]},
+ {d:31,f:50,b:10,p:3,min:10,reward:3000000,stock:[10,10,10]}
 ];
 function adventDate2026(date=new Date()){
  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
@@ -620,28 +620,28 @@ function adventState2026(){
  const a=save.advent2026;if(!a.days||typeof a.days!=='object'||Array.isArray(a.days))a.days={};
  return a
 }
-function adventDay2026(d){const a=adventState2026();return a.days[d]??={flakes:0,bosses:0,claimed:false}}
-function adventDone2026(q,p){return p.flakes>=q.f&&p.bosses>=q.b}
-function adventTick2026(kind){
+function adventDay2026(d){const a=adventState2026();return a.days[d]??={flakes:0,bosses:0,perfect:0,claimed:false}}
+function adventDone2026(q,p){return (p.flakes||0)>=q.f&&(p.bosses||0)>=q.b&&(p.perfect||0)>=q.p}
+function adventTick2026(kind,stage=0){
  const a=adventState2026(),q=adventDays2026.find(x=>x.d===a.active);
  if(!q||!adventUnlocked2026(q))return;
  const p=adventDay2026(q.d);if(p.claimed||adventDone2026(q,p))return;
- const limit=kind==='flakes'?q.f:q.b;if(!limit)return;
+ const limit=kind==='flakes'?q.f:kind==='bosses'?q.b:kind==='perfect'&&stage>=q.min?q.p:0;if(!limit)return;
  p[kind]=Math.min(limit,(Number(p[kind])||0)+1)
 }
 function adventReady2026(){const a=adventState2026();return adventDays2026.filter(q=>adventUnlocked2026(q)&&a.days[q.d]&&!a.days[q.d].claimed&&adventDone2026(q,a.days[q.d])).length}
-function adventQuestText2026(q){return [q.f?'Собери снежинки: '+q.f:'',q.b?'Победи боссов: '+q.b:''].filter(Boolean).join(' · ')}
+function adventQuestText2026(q){return [q.f?'Собери снежинки: '+q.f:'',q.b?'Победи боссов: '+q.b:'',q.p?'Без попаданий: '+q.p+' (этап '+q.min+'+)':''].filter(Boolean).join(' · ')}
 function adventRewardText2026(q){return '+'+num(q.reward)+' ❄'+q.stock.map((n,i)=>n?' · '+['☕','❄️','🍪'][i]+' ×'+n:'').join('')}
 function adventPage2026(msg=''){
  const a=adventState2026(),date=adventDate2026();
  const cards=adventDays2026.map(q=>{
   const p=a.days[q.d]||{flakes:0,bosses:0,claimed:false},open=adventUnlocked2026(q,date),done=adventDone2026(q,p),active=a.active===q.d;
   const status=p.claimed?'✓ Открыто':!open?'🔒 До '+q.d+' декабря':done?'🎁 Награда готова':active?'Квест активен':'Квест не начат';
-  const progress=[q.f?'Снежинки '+Math.min(q.f,p.flakes||0)+'/'+q.f:'',q.b?'Боссы '+Math.min(q.b,p.bosses||0)+'/'+q.b:''].filter(Boolean).join(' · ');
+  const progress=[q.f?'Снежинки '+Math.min(q.f,p.flakes||0)+'/'+q.f:'',q.b?'Боссы '+Math.min(q.b,p.bosses||0)+'/'+q.b:'',q.p?'Без попаданий '+Math.min(q.p,p.perfect||0)+'/'+q.p:''].filter(Boolean).join(' · ');
   const action=p.claimed?'<span style="color:#a3ffd5;font-weight:800">Получено</span>':!open?'<span style="color:#b3c4d8">Откроется '+q.d+'.12</span>':done?button('Открыть подарок','advent-claim-'+q.d,'hot'):active?button('В меню забега','home'):button('Начать квест','advent-start-'+q.d);
-  return '<article style="min-width:0;background:'+(p.claimed?'#1c554d':done?'#573f23':!open?'#263751':'#244e6b')+';border:1px solid '+(done&&!p.claimed?'#f8d980':'#7796b5')+';border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:5px"><strong style="font-size:30px;color:#ffe2a0">'+q.d+'</strong><span style="font-size:24px">'+(p.claimed?'✨':!open?'🔒':'🎁')+'</span></div><small style="font-weight:750;color:#d6e9fc">'+status+'</small><p style="margin:2px 0;color:#fff">'+adventQuestText2026(q)+'</p><small style="color:#c3ecff">'+progress+'</small><b style="color:#ffdf85"> '+adventRewardText2026(q)+'</b><div style="margin-top:auto">'+action+'</div></article>'
+  return '<article style="min-width:0;background:'+(p.claimed?'#1c554d':done?'#573f23':!open?'#263751':'#244e6b')+';border:1px solid '+(done&&!p.claimed?'#f8d980':'#7796b5')+';border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:5px"><strong style="font-size:30px;color:#ffe2a0">'+q.d+'</strong><span style="font-size:24px">'+(p.claimed?'✨':!open?'🔒':'🎁')+'</span></div><small style="font-weight:750;color:#d6e9fc">'+status+'</small><p style="margin:2px 0;color:#fff">'+adventQuestText2026(q)+'</p><small style="color:#c3ecff">'+(p.claimed?'Задание уже выполнено':progress)+'</small><b style="color:#ffdf85"> '+adventRewardText2026(q)+'</b><div style="margin-top:auto">'+action+'</div></article>'
  }).join('');
- ui('store','<div class="map247" style="padding:13px"><header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2 style="font-size:19px;color:#ffe5a0">Адвент-календарь</h2></header><p>26–31 декабря · Выполни квест, чтобы открыть подарок. Можно пройти пропущенные дни позже. Тренировки не считаются.</p>'+(msg?'<p role="status" style="color:#a3ffd5;font-weight:800">'+msg+'</p>':'')+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards+'</div></div>')
+ ui('store','<div class="map247" style="padding:13px"><header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2 style="font-size:19px;color:#ffe5a0">Адвент-календарь</h2></header><p>26–31 декабря · Выполни квест, чтобы открыть подарок. Можно пройти пропущенные дни позже. Тренировки не считаются. Победа без попаданий: ни одного удара за весь забег, даже в щит.</p>'+(msg?'<p role="status" style="color:#a3ffd5;font-weight:800">'+msg+'</p>':'')+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards+'</div></div>')
 }
 function adventStart2026(d){
  const q=adventDays2026.find(x=>x.d===d);if(!q||!adventUnlocked2026(q))return;
@@ -2447,6 +2447,7 @@ function wonBoss247(r){
  if(r.training247){practiceResult247(true);return}
  const amount=Math.round(prize(r.n)*(r.snacks[2]?1.25:1));
  adventTick2026('bosses');
+ if(r.damage247===0)adventTick2026('perfect',r.n);
  if(!stageWins247().includes(r.n))stageWins247().push(r.n);
  if(r.n===lastStage247&&r.damage247===0)log247.secret=true;
  save.cash+=amount;
