@@ -1521,7 +1521,7 @@ window.snow23={
  },
  jumps(){return power(8)-1},fast(){return this.on(0)&&gear.sec<power(0)},
  shield(){if((!this.on(1)&&!this.on(7)&&!this.on(1000)&&!this.on(1004))||!gear.shield)return false;gear.shield--;return true},
- hit(){if(!this.on(1002)&&!this.on(5))return;gear.shot++;if(this.on(1002)&&gear.shot%5===0)gear.frozen=2;else if(this.on(5)&&gear.shot%power(5)===0)gear.frozen=Math.max(.5,gear.frozen)},
+ hit(){if(!this.on(1002)&&!this.on(5))return;gear.shot++;if(this.on(1002)&&gear.shot%5===0)gear.frozen=2;else if(this.on(5)&&gear.shot%power(5)===0)gear.frozen=Math.max(.75,gear.frozen)},
  frozen(){return (this.on(5)||this.on(1002))&&gear.frozen>0},
  show(g){
  if(!gear||practiceMode||!['run','fight'].includes(mode))return;
@@ -1535,12 +1535,12 @@ window.snow23={
  }
 };
 const goods=[
-['⛸ Коньки',2000,'4 секунды ускорения'],
-['☃ Щит-снеговик',3500,'Поглощает один удар'],
+['⛸ Коньки',2000,'10 секунд ускорения'],
+['☃ Щит-снеговик',3500,'Поглощает три удара'],
 ['🛷 Сани',50000,'4 секунды полёта'],
-['🧲 Магнит',7500,'Притягивает только ближайшие снежинки'],
-['🎁 Мешок',2500,'Слабый случайный бонус в начале'],
-['🧊 Ледяная пушка',15000,'Каждый 12-й выстрел замораживает босса на полсекунды'],
+['🧲 Магнит',7500,'Собирает снежинки весь забег'],
+['🎁 Мешок',2500,'Случайный бонус в начале'],
+['🧊 Ледяная пушка',15000,'Каждый 8-й выстрел замораживает босса'],
 ['🎄 Волшебная ёлка',75000,'Двойной сбор на 30 секунд'],
 ['🌌 Северное сияние',7000,'Разноцветный след'],
 ['🏂 Сноуборд',24000,'Второй прыжок в воздухе'],
@@ -1559,14 +1559,14 @@ const legends={
 };
 const num=x=>x.toLocaleString('ru-RU'),today=()=>new Date().toDateString(),cash=()=>num(save.cash)+' ❄',has=i=>save.equip.includes(i),prize=n=>n>11?(n===50?2000000:n*30000):n===11?250000:n===10?1000000:500*2**(n-1);
 const tiers={
- 0:[[4,7,10,15],'Ускорение · # с'],
- 1:[[1,2,3,5],'Защита · # ударов'],
+ 0:[[10,15,20,30],'Ускорение · # с'],
+ 1:[[3,5,8,12],'Защита · # ударов'],
  2:[[4,5,6,8],'Полёт · # с'],
- 3:[[0,10,25,50],'Ближний магнит · +# ❄ за снежинку'],
- 4:[[1,1,2,3],'Бонусы · #. Повторы дают щит.'],
- 5:[[12,10,8,6],'Попаданий до заморозки · #'],
+ 3:[[0,50,100,250],'Автосбор · +# ❄ за снежинку'],
+ 4:[[1,2,3,4],'Бонусы · #. Повторы дают щит.'],
+ 5:[[8,6,4,3],'Попаданий до заморозки · #'],
  6:[[2,3,4,5],'Сбор ×# на 30 с'],
- 7:[[0,0,1,2],'Цветной след · +# защиты'],
+ 7:[[0,1,2,3],'Цветной след · +# защиты'],
  8:[[2,3,4,5],'Прыжки подряд · #'],
  1000:[[15,25,40,60],'Защита · # ударов'],
  1001:[[10,15,25,40],'Автосбор · снежинки ×#'],
@@ -1634,7 +1634,7 @@ function close240(ok){
 function loadout(regular=false){
  const list=save.equip.filter(i=>(i<9||legends[i])&&(!regular||![3,6,1001,1003].includes(i)));
  if(list.includes(4)){
-  const pool=(rank(4)>=2?(regular?[0,1,2]:[0,1,2,6]):[0,1]).filter(i=>!list.includes(i));
+  const pool=(regular?[0,1,2]:[0,1,2,6]).filter(i=>!list.includes(i));
   for(let j=0;j<power(4);j++)list.push(pool.length?pool.splice(Math.floor(Math.random()*pool.length),1)[0]:1)
  }
  return list
@@ -2408,7 +2408,7 @@ function collisions247(r,prev,dt,speed){
   const before=o.x;
   o.x-=dt*(o.ball?o.speed||195:speed+(o.extra||0));
   if(o.flake){
-   if(has(1001)){if(o.x<250){o.y+=(r.y+45-o.y)*dt*10;o.x-=dt*75}}else if(has(3)&&o.x<160+rank(3)*20&&o.x>90){o.y+=(r.y+45-o.y)*dt*(3+rank(3));o.x-=dt*20}
+   if(has(3)||has(1001)){if(o.x<250){o.y+=(r.y+45-o.y)*dt*10;o.x-=dt*75}}
    if(Math.abs(o.x-110)<29&&Math.abs(o.y-r.y-44)<50){
     spray(o.x,442-o.y,gold);o.x=-90;
     const amount=flakes(r.twice>r.t?power(6):1,has);
@@ -3437,7 +3437,7 @@ if(!r.boss&&(r.held||r.tap>0)&&r.fire<=0){
  const target=r.list.find(o=>!o.flake&&!o.rider&&o.x>103&&o.x<212);
  if(target){spray(target.x,418,target.kind==="gift"?gold:ice);target.x=-100;r.fire=.34}
 }
-if(r.boss&&!r.guard247&&(r.held||r.tap>0)&&r.fire<=0){r.fire=.155;r.shots++;if(has(1002)&&r.shots%5===0)r.ice=2;else if(has(5)&&r.shots%power(5)===0)r.ice=Math.max(r.ice,.5);
+if(r.boss&&!r.guard247&&(r.held||r.tap>0)&&r.fire<=0){r.fire=.155;r.shots++;if(has(1002)&&r.shots%5===0)r.ice=2;else if(has(5)&&r.shots%power(5)===0)r.ice=Math.max(r.ice,.72);
 const dmg=(has(1002)?power(1002):1)*(r.snacks[1]&&r.shots%4===0?2:1)*(r.open247>0?3:1);
 if((r.boss-=dmg)<=0){wonBoss247(r);return}}
 if(collisions247(r,prevFoot247,dt,speed))return;
