@@ -627,31 +627,51 @@ function adventTick2026(kind,stage=0){
  if(!q||!adventUnlocked2026(q))return;
  const p=adventDay2026(q.d);if(p.claimed||adventDone2026(q,p))return;
  const limit=kind==='flakes'?q.f:kind==='bosses'?q.b:kind==='perfect'&&stage>=q.min?q.p:0;if(!limit)return;
- p[kind]=Math.min(limit,(Number(p[kind])||0)+1);if(adventDone2026(q,p))p.completedOn=adventDate2026()
+ p[kind]=Math.min(limit,(Number(p[kind])||0)+1);if(adventDone2026(q,p)){
+  p.completedOn='2026-12-'+q.d;
+  const streak=adventDays2026.map(x=>earned248(x,a.days[x.d])?'1':'0').join('');
+  if(!a.bonus248&&streak.includes('111')){a.bonus248=true;save.cash+=100000}
+  if(!a.crown248&&adventCrown2026()){a.crown248=true;save.stock[2]=(save.stock[2]||0)+10}
+ }
 }
-function adventReady2026(){const a=adventState2026();return adventDays2026.filter(q=>adventUnlocked2026(q)&&a.days[q.d]&&!a.days[q.d].claimed&&adventDone2026(q,a.days[q.d])).length}
-function adventCrown2026(){const a=adventState2026();return adventDays2026.every(q=>{const p=a.days[q.d];return p&&adventDone2026(q,p)&&p.completedOn==='2026-12-'+q.d})}
+function earned248(q,p,date=adventDate2026()){
+ const day='2026-12-'+q.d;
+ return !!p&&day<=date&&adventDone2026(q,p)&&(!p.completedOn||p.completedOn===day)
+}
+function adventReady2026(){const a=adventState2026();return adventDays2026.filter(q=>earned248(q,a.days[q.d])&&!a.days[q.d].claimed).length}
+function adventCrown2026(){const a=adventState2026();return !!a.crown248||adventDays2026.every(q=>{const p=a.days[q.d];return earned248(q,p)})}
 function adventQuestText2026(q){return [q.f?'Собери снежинки: '+q.f:'',q.b?'Победи боссов: '+q.b:'',q.p?'Без попаданий: '+q.p+' (этап '+q.min+'+)':''].filter(Boolean).join(' · ')}
 function adventRewardText2026(q){return '+'+num(q.reward)+' ❄'+q.stock.map((n,i)=>n?' · '+['☕','❄️','🍪'][i]+' ×'+n:'').join('')}
+let timer248;
+function updateClock248(date){
+ clearTimeout(timer248);
+ const node=U.querySelector('#tick248');
+ if(!node)return;
+ if(adventDate2026()!==date){adventPage2026();return}
+ const left=86400-(Math.floor(Date.now()/1000)+10800)%86400;
+ node.textContent='До полуночи по Москве '+[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(v=>String(v).padStart(2,'0')).join(':');
+ timer248=setTimeout(()=>updateClock248(date),1000)
+}
 function adventPage2026(msg=''){
  const a=adventState2026(),date=adventDate2026();
  const cards=adventDays2026.map(q=>{
-  const p=a.days[q.d]||{flakes:0,bosses:0,claimed:false},open=adventUnlocked2026(q,date),done=adventDone2026(q,p),active=a.active===q.d;
+  const p=a.days[q.d]||{flakes:0,bosses:0,claimed:false},done=earned248(q,p,date),open=adventUnlocked2026(q,date)||done,active=a.active===q.d;
   const status=p.claimed?'✓ Открыто':!open?(date<'2026-12-'+q.d?'🔒 До '+q.d+' декабря':'⌛ День пропущен'):done?'🎁 Награда готова':active?'Квест активен':'Квест не начат';
   const progress=[q.f?'Снежинки '+Math.min(q.f,p.flakes||0)+'/'+q.f:'',q.b?'Боссы '+Math.min(q.b,p.bosses||0)+'/'+q.b:'',q.p?'Без попаданий '+Math.min(q.p,p.perfect||0)+'/'+q.p:''].filter(Boolean).join(' · ');
   const action=p.claimed?'<span style="color:#a3ffd5;font-weight:800">Получено</span>':!open?'<span style="color:#b3c4d8">'+(date<'2026-12-'+q.d?'Откроется '+q.d+'.12':'Задание закрыто')+'</span>':done?button('Открыть подарок','advent-claim-'+q.d,'hot'):active?button('В меню забега','home'):button('Начать квест','advent-start-'+q.d);
-  return '<article style="min-width:0;background:'+(p.claimed?'#1c554d':done?'#573f23':!open?'#263751':'#244e6b')+';border:1px solid '+(done&&!p.claimed?'#f8d980':'#7796b5')+';border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:5px"><strong style="font-size:30px;color:#ffe2a0">'+q.d+'</strong><span style="font-size:24px">'+(p.claimed?'✨':!open?'🔒':'🎁')+'</span></div><small style="font-weight:750;color:#d6e9fc">'+status+'</small><p style="margin:2px 0;color:#fff">'+adventQuestText2026(q)+'</p><small style="color:#c3ecff">'+(p.claimed?'Задание уже выполнено':progress)+'</small><b style="color:#ffdf85"> '+adventRewardText2026(q)+'</b><div style="margin-top:auto">'+action+'</div></article>'
+  return '<article style="min-width:0;background:'+(p.claimed?'#1c554d':done?'#573f23':!open?'#263751':'#244e6b')+';border:1px solid '+(done&&!p.claimed?'#f8d980':'#7796b5')+';border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:5px"><strong style="font-size:30px;color:#ffe2a0">'+q.d+'</strong><span style="font-size:24px" class="'+(done&&!p.claimed?'gift248':'')+'">'+(p.claimed?'✨':!open?'🔒':'🎁')+'</span></div><small style="font-weight:750;color:#d6e9fc">'+status+'</small><p style="margin:2px 0;color:#fff">'+adventQuestText2026(q)+'</p><small style="color:#c3ecff">'+(p.claimed?'Задание уже выполнено':progress)+'</small><b style="color:#ffdf85"> '+adventRewardText2026(q)+'</b><div style="margin-top:auto">'+action+'</div></article>'
  }).join('');
- ui('store','<div class="map247" style="padding:13px"><header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2 style="font-size:19px;color:#ffe5a0">Педный календарь</h2></header><p style="text-align:center;color:#ffe2a0;font-weight:800;font-size:17px;margin:4px 0 12px">От самого Педи</p><p>26–31 декабря · Выполни квест, чтобы открыть подарок. Пропущенные незавершённые задания закрываются. Завершённые вовремя награды можно забрать позже. Тренировки не считаются. Победа без попаданий: ни одного удара за весь забег, даже в щит.</p>'+'<p style="color:#ffe5a0;font-weight:800">👑 Корона Педи — лимитированная награда навсегда за все шесть заданий, выполненных строго в свои дни. '+(adventCrown2026()?'Получена! Хранится в Педном календаре.':'Пока не получена.')+'</p>'+(msg?'<p role="status" style="color:#a3ffd5;font-weight:800">'+msg+'</p>':'')+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards+'</div></div>')
+ ui('store','<div class="map247" style="padding:13px"><header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2 style="font-size:19px;color:#ffe5a0">Педный календарь</h2></header><p style="text-align:center;color:#ffe2a0;font-weight:800;font-size:17px;margin:4px 0 12px">От самого Педи · '+adventDays2026.filter(q=>earned248(q,a.days[q.d],date)).length+'/6</p><p><span id="tick248"></span> · 3 дня подряд +100 000 ❄ · все 6 дней +10 пряников и корона.</p><p>26–31 декабря · Выполни квест, чтобы открыть подарок. Пропущенные незавершённые задания закрываются. Завершённые вовремя награды можно забрать позже. Тренировки не считаются. Победа без попаданий: ни одного удара за весь забег, даже в щит.</p>'+'<p style="color:#ffe5a0;font-weight:800">👑 Корона Педи — лимитированная награда навсегда за все шесть заданий, выполненных строго в свои дни. '+(adventCrown2026()?'Получена! Смотри «Вещи».':'Пока не получена.')+'</p>'+(msg?'<p role="status" style="color:#a3ffd5;font-weight:800">'+msg+'</p>':'')+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards+'</div></div>')
+ updateClock248(date)
 }
 function adventStart2026(d){
- const q=adventDays2026.find(x=>x.d===d);if(!q||!adventUnlocked2026(q))return;
+ const q=adventDays2026.find(x=>x.d===d);if(!q||!adventUnlocked2026(q)){adventPage2026();return}
  const p=adventDay2026(d);if(p.claimed||adventDone2026(q,p))return;
  adventState2026().active=d;persist();adventPage2026('Квест '+d+' декабря начат! Играй в обычном зимнем забеге.')
 }
 function adventClaim2026(d){
  const q=adventDays2026.find(x=>x.d===d);if(!q)return;
- const a=adventState2026(),p=adventDay2026(d);if(p.claimed||!adventDone2026(q,p))return;
+ const a=adventState2026(),p=adventDay2026(d);if(p.claimed||!earned248(q,p))return;
  let stored;try{stored=JSON.parse(localStorage.getItem(K)||'null')}catch{adventPage2026('Не удалось прочитать сохранение.');return}
  if(stored?.advent2026?.days?.[d]?.claimed){adventPage2026('Эта награда уже получена в другой вкладке. Обнови игру.');return}
  if(stored&&stored.cash!==save.cash){adventPage2026('Сохранение изменилось в другой вкладке. Обнови игру перед получением.');return}
@@ -661,18 +681,128 @@ function adventClaim2026(d){
  catch{save.cash=beforeCash;save.stock=beforeStock;p.claimed=false;a.active=beforeActive;adventPage2026('Не удалось сохранить награду. Попробуй ещё раз.');return}
  adventPage2026('Подарок получен! '+adventRewardText2026(q))
 }
+const lanes248=[['Лёгкая',3,10000,'#087358'],['Средняя',5,50000,'#995006'],['Сложная',10,250000,'#b62949']];
+const css248=document.createElement('style');
+css248.textContent=`
+#festival #iceUI .square248 button{font-size:3.45cqw;border-radius:2.6cqw}
+#festival #iceUI .square248 .stall248{position:absolute;top:28%;height:9%;width:29%;flex-direction:column;background:linear-gradient(#b03742,#792346);border-top:1.3cqw solid white}
+#festival #iceUI .square248 .paths248{position:absolute;inset:61% 3% 2%;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5cqw;grid-template-rows:1.65fr 1fr 1fr 1fr}
+#festival #iceUI .square248 .lane248{flex-direction:column;gap:.4cqw;font-size:3.9cqw;border-top:1cqw solid #fff}
+#festival #iceUI .square248 .lane248 span{color:#fff4ad;font-size:3.5cqw}
+#festival #iceUI .square248 .lane248 i{font:700 3.1cqw system-ui;color:#fff}
+#festival #iceUI .square248 .note244{z-index:4;pointer-events:none}
+@keyframes bounce248{to{transform:translateY(-1.4cqw) rotate(8deg)}}
+.gift248{display:inline-block;animation:bounce248 .56s ease-in-out infinite alternate}
+#festival #iceUI .def248 button{font-size:3.6cqw;padding:1cqw;border-radius:3cqw}
+#festival #iceUI .def248 .pad248{position:absolute;transform:translate(-50%,-50%);width:13cqw;height:13cqw;border-radius:50%;font-size:6cqw;border:2px dashed white;background:#124d75cc}
+#festival #iceUI .def248 .built248{background:transparent;border:none;box-shadow:none}
+#festival #iceUI .def248 [aria-pressed=true]{background:#ffcb56;color:#192855}
+@media(prefers-reduced-motion:reduce){.gift248{animation:none}}
+`;
+document.head.append(css248);
+function plaza248(target,claimed){
+ const ready=adventReady2026();
+ return '<button class="stall248" style="left:3%" data-id="store">🛍️ Магазин</button><button class="stall248" style="right:3%;background:#135492" data-id="advent2026"><span class="'+(ready?'gift248':'')+'">'+(ready?'🎁 ×'+ready:'📅')+'</span>Календарь</button><div class="paths248">'+
+ lanes248.map(([name,n,c,color],i)=>'<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="lane248-'+i+'">'+name+'<i>'+n+' '+(n===3?'босса':'боссов')+'</i><span>+'+num(c)+' ❄</span></button>').join('')+
+ '<button style="grid-column:span 2;background:#ffc755;color:#272043" data-id="run">▶ Забег · '+target+'</button>'+button('🎒 Вещи','bag247')+
+ '<button style="grid-column:span 2;background:#633da4" data-id="def248">🛡 Защита подарка</button>'+button(claimed?'✓ Получено':'🎁 Подарок','gift')+
+ button('Костюмы','looks')+button('Этапы','map247')+button('Ещё •••','more248')+'</div>'
+}
+function nextLane248(lane){
+ startRun();R.lane248=lane;controls(true)
+}
+function laneWin248(r){
+ const lane=r.lane248,[name,n,bonus]=lanes248[lane.id];
+ lane.wins++;
+ if(lane.wins===n){save.cash+=bonus;home(name+' · '+n+' из '+n+'! Бонус +'+num(bonus)+' ❄');return}
+ persist();ui('home','<div class="iceStack"><strong>'+name+' · '+lane.wins+' / '+n+'<br>До бонуса +'+num(bonus)+' ❄ осталось '+(n-lane.wins)+'</strong>'+button('Следующий забег','next248','hot')+button('Выйти из серии','home')+'</div>')
+}
+// Gift defence uses its own short-lived snow supply, never the player's balance.
+let def248;
+const road248=[[-20,151],[302,151],[302,291],[85,291],[85,443],[316,443],[316,531]];
+const pads248=[[111,219],[232,222],[158,367],[275,368],[211,511]];
+function pos248(d){
+ for(let i=1;i<road248.length;i++){
+  const [x,y]=road248[i-1],[a,b]=road248[i],len=Math.hypot(a-x,b-y);
+  if(d<len)return [x+(a-x)*d/len,y+(b-y)*d/len];d-=len
+ }
+ return null
+}
+function defenseUI248(){
+ const f=def248;
+ ui('def248','<div class="def248"><div style="display:flex;justify-content:space-between;height:10cqw">'+button('‹ Площадь','home')+button(f.paused?'Продолжить':'Ⅱ Пауза','stop248')+'</div>'+
+ pads248.map(([x,y],i)=>'<button aria-label="Площадка '+(i+1)+'" data-id="pad248-'+i+'" class="pad248 '+(f.towers[i]?'built248':'')+'" style="left:'+x/3.9+'%;top:'+y/6.8+'%">'+(f.towers[i]?'':'+')+'</button>').join('')+
+ '<div style="position:absolute;inset:auto 3% 2% 3%;display:grid;grid-template-columns:1fr 1fr;gap:2cqw;grid-auto-rows:11cqw">'+
+ ['Снежок · 50','Мороз · 60'].map((s,i)=>'<button data-id="gun248-'+i+'" aria-pressed="'+(f.kind===i)+'">'+s+'</button>').join('')+
+ '<button data-id="wave248" style="grid-column:span 2;background:#11644b">'+(f.running?'Волна идёт…':'▶ Начать волну '+(f.wave+1)+' из 3')+'</button></div></div>')
+}
+function defenseAct248(id){
+ const f=def248;
+ if(id==='stop248'){f.paused=!f.paused;defenseUI248();return}
+ if(f.paused)return;
+ if(id.startsWith('gun248-')){f.kind=+id.slice(-1);f.note=f.kind?'Мороз замедляет врагов':'Снежок наносит больше урона'}
+ else if(id.startsWith('pad248-')){
+  const i=+id.slice(-1),cost=f.kind?60:50;
+  if(f.towers[i]){f.note='Здесь уже стоит пушка';return}
+  if(cost>f.money){f.note='Нужно ещё '+(cost-f.money)+' снежков';return}
+  f.money-=cost;f.towers[i]={kind:f.kind,wait:0};f.note='Пушка стреляет сама'
+ }else if(id==='wave248'&&!f.running){
+  if(!f.towers.some(Boolean)){f.note='Сначала поставь пушку на +';return}
+  f.running=true;f.wave++;f.left=4+2*f.wave;f.spawn=0;f.note='Не дай Крокозябрам дойти до подарка!'
+ }else return;
+ defenseUI248()
+}
+function stepDefense248(dt){
+ const f=def248;if(f.paused||!f.running)return;
+ if(f.left&&(f.spawn-=dt)<=0){
+  const boss=f.wave===3&&f.left===1,hp=boss?85:4+f.wave*5;
+  f.foes.push({d:0,hp,max:hp,boss,slow:0,pos:pos248(0)});f.left--;f.spawn=1.05
+ }
+ for(const e of f.foes){
+  e.slow-=dt;e.d+=dt*(e.boss?49:53+f.wave*9)*(e.slow>0?.52:1);e.pos=pos248(e.d);
+  if(!e.pos){f.hp=Math.max(0,f.hp-(e.boss?5:1));e.hp=0}
+ }
+ f.towers.forEach((t,i)=>{
+  if(!t||(t.wait-=dt)>0)return;
+  const [x,y]=pads248[i],e=f.foes.filter(o=>o.hp>0&&Math.hypot(x-o.pos[0],y-o.pos[1])<142).sort((a,b)=>b.d-a.d)[0];
+  if(!e)return;
+  t.wait=t.kind?.55:.43;e.hp-=t.kind?2:4;if(t.kind)e.slow=1.3;
+  f.shots.push({x,y,end:e.pos,life:.16});if(e.hp<=0)f.money+=8
+ });
+ f.shots=f.shots.filter(o=>(o.life-=dt)>0);
+ f.foes=f.foes.filter(e=>e.hp>0);
+ if(!f.hp||(!f.left&&!f.foes.length)){
+  f.running=false;f.shots=[];
+  if(!f.hp||f.wave===3){
+   ui('home','<div class="iceStack"><strong>'+(f.hp?'Подарок спасён! 3 волны из 3':'Подарок унесли!')+'</strong>'+button('Сыграть ещё','def248','hot')+button('На площадь','home')+'</div>');return
+  }
+  f.money+=35;f.note='Волна отбита! +35 снежков';defenseUI248()
+ }
+}
+function drawDefense248(){
+ const f=def248;
+ rect(0,0,390,680,grad(0,680,'#10224a','#36729b','#10224a'));
+ for(let i=0;i<65;i++)dot(i*73%390,(i*157+clock*14)%680,1.6,'#efffff99');
+ txt('Защита подарка',195,76,22,gold);
+ txt('♥ '+f.hp+' / 5     •     '+f.money+' снежков     •     '+f.wave+' / 3',195,107,17);
+ const line=road248.flat();ribbon('#102750',54,...line);ribbon('#a5d6ed',48,...line);ribbon('#e1faff',34,...line);
+ for(let d=40;d<1130;d+=65){const [x,y]=pos248(d);dot(x,y,3,'#71b7df')}
+ at(316,529,1,()=>{rect(-21,-17,42,36,'#bd264f',5);rect(-25,-22,50,12,red,3);rect(-4,-23,8,42,gold);ribbon(gold,5,-1,-22,-15,-34,-19,-25,0,-21,15,-34,19,-25,1,-21)});
+ f.towers.forEach((t,i)=>{if(!t)return;const [x,y]=pads248[i];dot(x,y,25,navy);dot(x,y,21,t.kind?'#4edcec':'#ffac37');dot(x,y,15,white);dot(x,y,10,navy);star(x,y,7,t.kind?ice:white)});
+ for(const e of f.foes){const [x,y]=e.pos;at(x,y,e.boss?.39:.23,()=>drawBoss247(f.wave,0,0,clock,'low'));rect(x-16,y-28,32,5,navy);rect(x-16,y-28,32*e.hp/e.max,5,e.slow>0?'#22caff':'#40db72')}
+ for(const o of f.shots){const a=o.life/.16;dot(o.x*a+o.end[0]*(1-a),o.y*a+o.end[1]*(1-a),7,white)}
+ txt(f.paused?'Пауза':f.note,195,568,15,gold)
+}
+
 function home(msg=''){
  save.seen=true;save.story240=true;persist();time=0;
  if(news242)msg=[msg,rewardText242()].filter(Boolean).join(' · ');
  const claimed=save.day===today(),target='Этап '+save.stage+' / 50';
- const nav=[['looks','Костюмы'],['store','Магазин'],['awards','Достижения'],['gift',claimed?'Получено':'Подарок']];
- ui('home','<div class="main244"><div class="nav244">'+button(icon244('exit')+'Меню','exit','back244')+
+ 
+ ui('home','<div class="main244 square248"><div class="nav244">'+button(icon244('exit')+'Меню','exit','back244')+
  '<span class="next245" aria-label="До бульдозера">Бульдозер '+roofClock245(180-save.roofTime245)+'</span><span class="money244"><span>❄</span>'+num(save.cash)+'</span></div>'+
  (msg?'<p class="note244" role="status">'+msg+'</p>':'')+
- '<div class="action244">'+button(icon244('run')+'<span>Играть</span><b>'+target+'</b>','run','gold244')+
- '<div class="grid244">'+nav.map(([k,name])=>button(icon244(k)+'<span>'+name+'</span>',k,'tile244 '+k+'244'+(k==='gift'&&!claimed?' new244':''))).join('')+'</div>'+
- '<div style="margin:8px 0">'+button('🎁 Педный календарь · 26–31 декабря'+(adventReady2026()?' · '+adventReady2026()+' готово!':''),'advent2026','gold244')+'</div>'+
- '<div class="bar245">'+button(icon244('film')+'Заставка','intro','film244')+button('Этапы','map247','film244')+button('Мини-игры','minis247','film244')+'</div>'+'</div></div>')
+ plaza248(target,claimed))
 }
 function showLooks244(turn=0){
  if(!turn){big245=false;drafts245=[pedyaChoice243(),velosChoice245()]}
@@ -1419,10 +1549,10 @@ function foyer(){
  rect(0,387,390,293,grad(387,293,'#92afdb','#ecffff','#9ec9f1','#19457a','#081735'));
  chalet();
  for(let i=0;i<48;i++)dot((i*89+24*sin(clock+i)+390)%390,140+(i*113+clock*(18+i%27))%318,i%3+.6,'#ffffffc9');
- pair();
+ at(76,38,.81,()=>pair());
  rect(0,452,390,228,grad(452,205,'#11427700','#1a498278','#0e2859','#081a3e'));
  ctx.save();ctx.textAlign='center';ctx.lineJoin='round';ctx.font='900 42px system-ui,sans-serif';
- const title='Зимний забег';
+ const title='Зимняя площадь';
  for(const [tone,width,y] of [['#0b1544',10,126],['#5484bd',6,123],['#122252',5,121]]){
   ctx.strokeStyle=tone;ctx.lineWidth=width;ctx.strokeText(title,195,y,342)
  }
@@ -1751,6 +1881,7 @@ const winterWrap247=art=>'<span class="frostPairArt247">'+art+'</span>';
 window.frostItem247=(i,raw)=>save.transfer!==false&&(save.pack&&save.wear||has(i+10))?winterWrap247(raw):raw;
 window.winterBag247=()=>{
  const result=[];
+ if(adventCrown2026())result.push({name:'Корона Педи',art:'<span style="font-size:36px">👑</span>',note:'Навсегда · Надето',detail:'В зимнем забеге +5 жизней, ледяное сияние и защита от первого удара босса.'});
  for(const k of Object.keys(tiers)){
   const i=+k;if(!save.own.includes(i))continue;
   const title=(legends[i]||goods[i])[0];
@@ -2491,6 +2622,7 @@ function wonBoss247(r){
  save.cash+=amount;
  save.stage=r.n===lastStage247?lastStage247:Math.max(r.n+1,unlocked247());
  applause=clock;
+ if(r.lane248){laneWin248(r);return}
  home('Победа! +'+num(amount)+' ❄')
 }
 function practiceResult247(won){
@@ -2522,7 +2654,7 @@ function collisions247(r,prev,dt,speed){
     spray(o.x,442-o.y,r.shield?ice:red);o.x=-90;r.damage247++;
     if(r.inv<=0){
      r.inv=.96;
-     if(r.shield)r.shield--;else if(!--r.hp){
+     if(r.guard248){r.guard248=false;r.toast='Корона защитила!';r.until=r.t+1.6}else if(r.shield)r.shield--;else if(!--r.hp){
       if(r.training247)practiceResult247(false);
       else{persist();ui('home','<div class="iceStack"><strong>Попробуй ещё! Этап '+r.n+'</strong>'+button('Ещё раз','run','hot')+button('Назад','home')+'</div>')}
       return true
@@ -3024,6 +3156,7 @@ R={n,length247:45+Math.round(30*(n-1)/49),velosY:0,velosV:0,gap:112,retry:null,f
 if(trainingStage){
  R.t=R.length247;R.started=true;R.snacks=[false,false,false];R.next=Infinity;startBoss247(R);controls(true);return
 }
+if(adventCrown2026()){R.hp+=5;R.crown248=R.guard248=true}
 const list=loadout();R.shield=shieldStart(list);
 if(list.includes(0))R.fast=power(0);
 if(list.includes(2))R.fly=power(2);
@@ -3901,8 +4034,8 @@ function updateStats243(r,ready,b,wait,hint){
  show('time',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
  show('fps',(ready?'—':r.fps||'…')+' FPS');
  if(nodes.life.dataset.hp!==String(r.hp)){
-  nodes.life.innerHTML=stickers245(r.hp);nodes.life.dataset.hp=String(r.hp);
-  nodes.life.setAttribute('role','img');nodes.life.setAttribute('aria-label','Жизни '+r.hp+' из 5')
+  nodes.life.innerHTML=r.crown248?'❤️ × '+r.hp:stickers245(r.hp);nodes.life.dataset.hp=String(r.hp);
+  nodes.life.setAttribute('role','img');nodes.life.setAttribute('aria-label','Жизни '+r.hp+' из '+(r.crown248?10:5))
  }
  show('armor',r.shield?'Щит: '+r.shield:'');
  show('effect',buffs[Math.floor(r.t/2)%buffs.length]||'');
@@ -4124,6 +4257,11 @@ const airborneVelos=r.velosY>8,velosBend=r.velosBend||0;
  else actor(false,110,y,airborne?82:99,state!=="ready"&&!airborne,true,airborne&&!r.onTop247?3:0);
  ctx.globalAlpha=1;
  if(!r.down){
+   if(r.crown248)at(110,y-100+44*r.bend247+(sled?19:0),1,()=>{
+    ctx.shadowBlur=14;ctx.shadowColor=ice;
+    for(let i=0;i<8;i++)star(40*cos(clock+i*.785),46+59*sin(clock+i*.785),3,ice);
+    ribbon(gold,5,-13,-13,-10,-2,10,-2,13,-13,6,-7,0,-18,-6,-7,-13,-13);dot(0,-9,4,ice)
+   });
    glitter(r);breath242(velosX(r),446-r.velosY,true,clock);breath242(110,y+44*r.bend247,false,clock)
 }
 if(r.until>r.t){let h=Math.max(211,y-139-12*(1.6-r.until+r.t)),wide=r.toast.length>14;ctx.font='900 '+(wide?14:17)+'px sans-serif';const w=Math.min(370,Math.max(112,ctx.measureText(r.toast).width+26));rect(9,h-20,w,30,navy,14);txt(r.toast,9+w/2,h+1,wide?14:17,gold)}
@@ -4133,6 +4271,18 @@ function intro(){time=-4.4;D.hidden=false;try{audio??=new AudioContext();audio.r
 function pause(){if(!R.training247)persist();R.held=R.duck247=false;R.attackPointer247=R.duckPointer247=null;ui('home','<div class="iceStack"><strong>Пауза · Этап '+R.n+' · '+cash()+'</strong>'+button('Продолжить','continue','hot')+button('Закончить забег','home')+'</div>')}
 function act(id){
  if(!id)return;
+ if(state==='def248'&&id!=='home'){defenseAct248(id);return}
+ if(state==='home'&&id==='def248'){
+  def248={money:110,hp:5,wave:0,kind:0,towers:[],foes:[],shots:[],note:'Выбери пушку и нажми на +'};
+  defenseUI248();return
+ }
+ if(state==='home'&&id==='more248'){ui('home','<div class="iceStack">'+button('Мини-игры','minis247')+button('Достижения','awards')+button('Заставка','intro')+button('На площадь','home')+'</div>');return}
+ if(state==='home'&&/^lane248-[012]$/.test(id)){
+  const i=+id.slice(-1),[label,n,bonus]=lanes248[i];
+  ui('home','<div class="iceStack"><strong>'+label+' · '+n+' '+(n===3?'босса':'боссов')+' подряд<br>Бонус +'+num(bonus)+' ❄<br>Каждый этап расходует запасы как в забеге. Выход или поражение прерывает серию.</strong>'+button('Начать серию','series248-'+i,'hot')+button('Назад','home')+'</div>');return
+ }
+ if(state==='home'&&/^series248-[012]$/.test(id)){nextLane248({id:+id.slice(-1),wins:0});return}
+ if(state==='home'&&id==='next248'&&R?.lane248){nextLane248(R.lane248);return}
  if(id==='advent2026'&&state==='home'){adventPage2026();return}
  if(state==='store'&&/^advent-(start|claim)-(26|27|28|29|30|31)$/.test(id)){const [,action,day]=id.split('-');if(action==='start')adventStart2026(+day);else adventClaim2026(+day);return}
  if(id==='bag247'){window.openBag247?.('winter');return}
@@ -4190,6 +4340,7 @@ U.onclick=e=>act(e.target.closest('button')?.dataset.id);
 function openWinter241(){
  if(state!=='off')return;
  const route=window.location?.search||'';
+ if(/[?&]square=winter(?:&|$)/.test(route)){$('welcome').inert=true;D.hidden=false;home();return}
  if(/(?:^|[?&])(map|mini|bosses)=winter(?:&|$)/.test(route)){
   $('welcome').inert=true;D.hidden=false;
   if(route.includes('map=winter'))map247();else if(route.includes('mini=winter'))miniMenu247();else practiceMenu247();
@@ -4227,9 +4378,9 @@ for(let type of ['keydown','keyup'])window.addEventListener(type,e=>{if(state===
  return
 }
 if(offer240&&type==='keydown'&&e.code==='Escape'){close240(false);return}if(state==='store'&&detail242!==null&&type==='keydown'&&e.code==='Escape'){act('all242');return}if(state==='ready'&&['Space','Enter'].includes(e.code)&&type==='keydown'){e.preventDefault();controls();return}if(state!=='run')return;e.preventDefault();if(R.down){if(type==='keydown'&&!e.repeat){if(e.code==='Escape')pause();else if(['Space','Enter','ArrowUp'].includes(e.code))requestRise()}return}if(e.code==='KeyX')R.held=type==='keydown';if(e.code==='ArrowDown'||e.code==='KeyS')duck247(type==='keydown');if(type==='keydown'&&!e.repeat){if(e.code==='Escape')pause();if(['Space','ArrowUp'].includes(e.code))jump23()}},true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause();else if(document.hidden&&state==='roof')pauseRoof245();else if(document.hidden&&state==='mini')pauseMini247()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='def248'){def248.paused=true;defenseUI248()}else if(document.hidden&&state==='run')pause();else if(document.hidden&&state==='roof')pauseRoof245();else if(document.hidden&&state==='mini')pauseMini247()});
 function render(){
-if(state==='intro')story(time);
+if(state==='def248')drawDefense248();else if(state==='intro')story(time);
 else if(state==='roof')renderRoof245();
 else if(state==='mini')drawMini247();
 else if(state==='wardrobe')wardrobeView244();
@@ -4250,6 +4401,7 @@ function frame(now){
  const dt=previous?Math.min(.066,(now-previous)/1000):0;
  previous=now;clock+=dt;
  if(state==='intro'){if(time<8&&time+dt>=8)bells();time+=dt;if(time>=15.6)home()}
+ if(state==='def248')stepDefense248(dt);
  if(state==='roof')stepRoof245(dt);
  if(state==='mini')stepMini247(dt);
  if(state==='run'){
