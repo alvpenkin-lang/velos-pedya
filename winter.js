@@ -2033,7 +2033,7 @@ function wardrobe243(s,f,clothes){
 
 function medals240(){
  const log=save.log240,items=Object.keys(tiers);
- return [
+ const rows=[
  ['Первый снег','Поймай снежинку на трассе',log.flakes,1],
  ['Метель','Поймай 25 снежинок',log.flakes,25],
  ['Снова в строю','Встань после падения',log.rises,1],
@@ -2043,6 +2043,7 @@ function medals240(){
  ['Под ёлкой','Купи любой зимний пак',log.packs+Number(save.pack),1],
  ...Array.from({length:11},(_,j)=>[j===10?'Секрет гор':'Вершина №'+(j+1),j===10?'Победи секретного босса':'Победи новогоднюю Крокозябру №'+(j+1),Number(log.wins.includes(j+1)),1])
  ]
+ return save.winterGift49?rows.map(([name,desc,v,t])=>[name,desc,Math.max(v||0,t),t]):rows
 }
 function roofBadge246({wins,metal,edge,ribbon}){
  return `<svg viewBox="0 0 64 68" class="medal246" aria-hidden="true">
@@ -2057,7 +2058,7 @@ function roofBadge246({wins,metal,edge,ribbon}){
  </g><text x="32" y="35" text-anchor="middle" style="font:900 26px system-ui;fill:${metal}">${wins}</text></svg>`
 }
 function roofAwards246(){
- const n=save.roofWins246;
+ const n=save.winterGift49?Math.max(5,save.roofWins246):save.roofWins246;
  return '<section class="roster246" aria-labelledby="title246">'+
   '<div class="sky246"><h3 id="title246">Прятки на крыше</h3><b>Побед в забеге · '+num(n)+'</b>'+
   '<svg viewBox="0 0 130 64" aria-hidden="true"><circle cx="91" cy="25" r="21" fill="#fff1ae"/>'+
@@ -3103,7 +3104,7 @@ const peaks247={12:'Снежный барон',25:'Капитан Морж',50:'
 function chapter247(n){return ['Снежная долина','Замок барона','Ледяная бухта','Полярная ночь','Вершина дракона'][Math.floor((n-1)/10)]}
 function goals247(shop){
  const l=log247,w=n=>Number(stageWins247().includes(n));
- return [
+ const rows=[
   ['baron','Снежный барон','Победи барона на этапе 12',w(12),1,15000,'boss'],
   ['captain','Капитан Морж','Выиграй бой на этапе 25',w(25),1,25000,'boss'],
   ['summit','За облаками','Пройди этап 40',w(40),1,40000,'boss'],
@@ -3117,6 +3118,8 @@ function goals247(shop){
   ['shop','Всё куплено','Собери всё в четырёх отделах зимнего магазина',shop.got,shop.total,50000,'shop'],
   ['secret','Тень дракона','Победи Ледяного дракона на этапе 50 без единого попадания, даже по щиту',Number(!!l.secret),1,250000,'secret']
  ]
+ if(save.winterGift49)for(const row of rows)row[3]=Math.max(row[3]||0,row[4]);
+ return rows
 }
 function season247(){
  const shop=catalogue247(),goals=goals247(shop);
@@ -3139,7 +3142,7 @@ function bonusCard247([id,name,desc,v,t,prize,type]){
  return '<li class="goal247 '+type+' '+(earned?'done247':'')+'"><i aria-hidden="true">'+(earned?'✓':icon)+'</i><div><b>'+(secret?'Секретное достижение':name)+'</b><small>'+(secret?'Подсказка — на вершине дракон должен промахнуться каждый раз. Щит не поможет.':desc)+'</small><em>'+(earned?'✓ Получено ':'')+'+'+num(prize)+' ❄</em></div><strong>'+(secret?'?':Math.min(v,t)+' / '+t)+'</strong></li>'
 }
 function awardPanel247({shop,goals,got,total}){
- const full=got===total&&shop.got===shop.total;
+ const full=got===total&&(save.winterGift49||shop.got===shop.total);
  const parts=shop.rows.map(([name,flags])=>'<span>'+name+' <b>'+count247(flags)+' / '+flags.length+'</b></span>').join('');
  const missing=bundles240.filter((_,i)=>!shop.rows[2][1][i]).map(([name])=>name).concat(treats.filter((_,i)=>!log247.treats[i]).map(([name])=>name));
  const group=(title,kind,action,id)=>'<h3>'+title+(action?button(action,id):'')+'</h3><ul>'+goals.filter(g=>g[6]===kind).map(bonusCard247).join('')+'</ul>';
@@ -3157,7 +3160,7 @@ function map247(){
   if(i%10===1)tiles+='<h4>'+chapter247(i)+'<span>'+i+' – '+(i+9)+'</span></h4>';
   tiles+='<button data-id="level247-'+i+'" '+(locked?'disabled ':'')+'class="'+(done?'cleared247 ':'')+(i===save.stage?'current247 ':'')+(peaks247[i]?'peak247':'')+'" aria-label="Этап '+i+(peaks247[i]?' · '+peaks247[i]:'')+(done?', пройден':locked?', закрыт':', открыт')+'">'+i+'<small>'+(done?'✓':locked?'•':'▶')+'</small></button>'
  }
- ui('store','<header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2>Этапы · '+stageWins247().length+' / 50</h2></header><div class="map247"><h3>'+chapter247(save.stage)+'</h3><p>Выбери открытый этап. Золотые отметки — новые боссы.</p><div class="grid247">'+tiles+'</div><div class="line247">12 · Снежный барон<br>25 · Капитан Морж<br>50 · Ледяной дракон</div>'+button('Тренировка с боссами','bossPractice247')+'</div>')
+ ui('store','<header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2>Этапы · '+stageWins247().length+' / 50</h2></header><div class="map247">'+(save.winterGift49?'<div class="relic253">Все 33 зимние медали открыты</div>'+button('Играть · Этап 50 · Ледяной дракон','level247-50','hot'):'')+'<h3>'+chapter247(save.stage)+'</h3><p>Выбери открытый этап. Золотые отметки — новые боссы.</p><div class="grid247">'+tiles+'</div><div class="line247">12 · Снежный барон<br>25 · Капитан Морж<br>50 · Ледяной дракон</div>'+button('Тренировка с боссами','bossPractice247')+'</div>')
 }
 function practiceMenu247(){
  ui('store','<header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2>Тренировка</h2></header><div class="map247"><h3>Бой с боссом</h3><p>Красный снежок перепрыгивай. Под голубым диском присядь. Когда щит упадёт, удерживай «Удар».</p><p>Здесь не тратятся запасы и не выдаются награды.</p>'+Object.entries(peaks247).map(([n,name])=>button(n+' · '+name,'spar247-'+n)).join('')+'</div>')
@@ -5008,7 +5011,42 @@ else if(id==='run'){startRun();controls(true)}else if(id==='begin')controls();el
 }
 $('iceGo').onclick=()=>{$('welcome').inert=true;D.hidden=false;if(!winterExpiry253())save.story240?home():intro()};
 U.onclick=e=>act(e.target.closest('button')?.dataset.id);
+async function winterInvite49(){
+ const match=/^#winter49=([A-Za-z0-9_-]{43})$/.exec(location.hash);
+ if(!match)return;
+ try{
+  const proof=await colaDigest(await colaDigest(match[1]));
+  if(proof!=='0cd1e1d976dfb6f3f09739a3664d0d320814d702776b54b27d114075b6e69ec9'||location.hash!==match[0])return;
+  if(state!=='off'||active){alert('Открой ссылку заново из главного меню.');return}
+  const previous=JSON.parse(localStorage.getItem(K)||'{}');
+  if(!previous||typeof previous!=='object'||Array.isArray(previous))throw Error();
+  if(!previous.winterGift49){
+   const original=save,notice=news242;
+   try{
+    save=JSON.parse(JSON.stringify(original));
+    save.winterGift49=true;
+    save.stage=Math.max(49,save.stage);
+    save.log240.wins=[...new Set([...Array.from({length:49},(_,i)=>i+1),...save.log240.wins])];
+    for(const m of roofMedals246)if(!save.paid242[m.id]){
+     save.paid242[m.id]=m.reward;save.cash+=m.reward
+    }
+    credit242();
+    const raw=JSON.stringify(save);
+    localStorage.setItem(K,raw);
+    if(localStorage.getItem(K)!==raw)throw Error();
+    Object.assign(original,save,{log247});save=original;
+   }catch(err){save=original;news242=notice;throw err}
+  }
+  if(!save.winterGift49)throw Error();
+  syncWinter247();
+  recordMedals191(['winter247']);
+  $('welcome').inert=true;D.hidden=false;map247();
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ }catch{alert('Не удалось подтвердить подарок. Проверь сохранение и открой ссылку снова.')}
+}
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#winter49='))location.reload()});
 function openWinter241(){
+ if(window.location?.hash?.startsWith('#winter49=')){winterInvite49();return}
  if(state!=='off')return;
  const route=window.location?.search||'';
  if(!days253(10)){
