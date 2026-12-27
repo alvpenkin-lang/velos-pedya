@@ -614,7 +614,7 @@ function adventDate2026(date=new Date()){
  const v=k=>p.find(a=>a.type===k)?.value;
  return v('year')+'-'+v('month')+'-'+v('day');
 }
-function adventUnlocked2026(q,date=adventDate2026()){return date>='2026-12-'+q.d}
+function adventUnlocked2026(q,date=adventDate2026()){return date==='2026-12-'+q.d}
 function adventState2026(){
  if(!save.advent2026||typeof save.advent2026!=='object'||Array.isArray(save.advent2026))save.advent2026={active:0,days:{}};
  const a=save.advent2026;if(!a.days||typeof a.days!=='object'||Array.isArray(a.days))a.days={};
@@ -627,21 +627,22 @@ function adventTick2026(kind,stage=0){
  if(!q||!adventUnlocked2026(q))return;
  const p=adventDay2026(q.d);if(p.claimed||adventDone2026(q,p))return;
  const limit=kind==='flakes'?q.f:kind==='bosses'?q.b:kind==='perfect'&&stage>=q.min?q.p:0;if(!limit)return;
- p[kind]=Math.min(limit,(Number(p[kind])||0)+1)
+ p[kind]=Math.min(limit,(Number(p[kind])||0)+1);if(adventDone2026(q,p))p.completedOn=adventDate2026()
 }
 function adventReady2026(){const a=adventState2026();return adventDays2026.filter(q=>adventUnlocked2026(q)&&a.days[q.d]&&!a.days[q.d].claimed&&adventDone2026(q,a.days[q.d])).length}
+function adventCrown2026(){const a=adventState2026();return adventDays2026.every(q=>{const p=a.days[q.d];return p&&adventDone2026(q,p)&&p.completedOn==='2026-12-'+q.d})}
 function adventQuestText2026(q){return [q.f?'Собери снежинки: '+q.f:'',q.b?'Победи боссов: '+q.b:'',q.p?'Без попаданий: '+q.p+' (этап '+q.min+'+)':''].filter(Boolean).join(' · ')}
 function adventRewardText2026(q){return '+'+num(q.reward)+' ❄'+q.stock.map((n,i)=>n?' · '+['☕','❄️','🍪'][i]+' ×'+n:'').join('')}
 function adventPage2026(msg=''){
  const a=adventState2026(),date=adventDate2026();
  const cards=adventDays2026.map(q=>{
   const p=a.days[q.d]||{flakes:0,bosses:0,claimed:false},open=adventUnlocked2026(q,date),done=adventDone2026(q,p),active=a.active===q.d;
-  const status=p.claimed?'✓ Открыто':!open?'🔒 До '+q.d+' декабря':done?'🎁 Награда готова':active?'Квест активен':'Квест не начат';
+  const status=p.claimed?'✓ Открыто':!open?(date<'2026-12-'+q.d?'🔒 До '+q.d+' декабря':'⌛ День пропущен'):done?'🎁 Награда готова':active?'Квест активен':'Квест не начат';
   const progress=[q.f?'Снежинки '+Math.min(q.f,p.flakes||0)+'/'+q.f:'',q.b?'Боссы '+Math.min(q.b,p.bosses||0)+'/'+q.b:'',q.p?'Без попаданий '+Math.min(q.p,p.perfect||0)+'/'+q.p:''].filter(Boolean).join(' · ');
-  const action=p.claimed?'<span style="color:#a3ffd5;font-weight:800">Получено</span>':!open?'<span style="color:#b3c4d8">Откроется '+q.d+'.12</span>':done?button('Открыть подарок','advent-claim-'+q.d,'hot'):active?button('В меню забега','home'):button('Начать квест','advent-start-'+q.d);
+  const action=p.claimed?'<span style="color:#a3ffd5;font-weight:800">Получено</span>':!open?'<span style="color:#b3c4d8">'+(date<'2026-12-'+q.d?'Откроется '+q.d+'.12':'Задание закрыто')+'</span>':done?button('Открыть подарок','advent-claim-'+q.d,'hot'):active?button('В меню забега','home'):button('Начать квест','advent-start-'+q.d);
   return '<article style="min-width:0;background:'+(p.claimed?'#1c554d':done?'#573f23':!open?'#263751':'#244e6b')+';border:1px solid '+(done&&!p.claimed?'#f8d980':'#7796b5')+';border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:5px"><strong style="font-size:30px;color:#ffe2a0">'+q.d+'</strong><span style="font-size:24px">'+(p.claimed?'✨':!open?'🔒':'🎁')+'</span></div><small style="font-weight:750;color:#d6e9fc">'+status+'</small><p style="margin:2px 0;color:#fff">'+adventQuestText2026(q)+'</p><small style="color:#c3ecff">'+(p.claimed?'Задание уже выполнено':progress)+'</small><b style="color:#ffdf85"> '+adventRewardText2026(q)+'</b><div style="margin-top:auto">'+action+'</div></article>'
  }).join('');
- ui('store','<div class="map247" style="padding:13px"><header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2 style="font-size:19px;color:#ffe5a0">Педный календарь</h2></header><p style="text-align:center;color:#ffe2a0;font-weight:800;font-size:17px;margin:4px 0 12px">От самого Педи</p><p>26–31 декабря · Выполни квест, чтобы открыть подарок. Можно пройти пропущенные дни позже. Тренировки не считаются. Победа без попаданий: ни одного удара за весь забег, даже в щит.</p>'+(msg?'<p role="status" style="color:#a3ffd5;font-weight:800">'+msg+'</p>':'')+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards+'</div></div>')
+ ui('store','<div class="map247" style="padding:13px"><header class="panel-top">'+button('‹ Назад','home','panel-back')+'<h2 style="font-size:19px;color:#ffe5a0">Педный календарь</h2></header><p style="text-align:center;color:#ffe2a0;font-weight:800;font-size:17px;margin:4px 0 12px">От самого Педи</p><p>26–31 декабря · Выполни квест, чтобы открыть подарок. Пропущенные незавершённые задания закрываются. Завершённые вовремя награды можно забрать позже. Тренировки не считаются. Победа без попаданий: ни одного удара за весь забег, даже в щит.</p>'+'<p style="color:#ffe5a0;font-weight:800">👑 Корона Педи — лимитированная награда навсегда за все шесть заданий, выполненных строго в свои дни. '+(adventCrown2026()?'Получена! Хранится в Педном календаре.':'Пока не получена.')+'</p>'+(msg?'<p role="status" style="color:#a3ffd5;font-weight:800">'+msg+'</p>':'')+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards+'</div></div>')
 }
 function adventStart2026(d){
  const q=adventDays2026.find(x=>x.d===d);if(!q||!adventUnlocked2026(q))return;
@@ -649,7 +650,7 @@ function adventStart2026(d){
  adventState2026().active=d;persist();adventPage2026('Квест '+d+' декабря начат! Играй в обычном зимнем забеге.')
 }
 function adventClaim2026(d){
- const q=adventDays2026.find(x=>x.d===d);if(!q||!adventUnlocked2026(q))return;
+ const q=adventDays2026.find(x=>x.d===d);if(!q)return;
  const a=adventState2026(),p=adventDay2026(d);if(p.claimed||!adventDone2026(q,p))return;
  let stored;try{stored=JSON.parse(localStorage.getItem(K)||'null')}catch{adventPage2026('Не удалось прочитать сохранение.');return}
  if(stored?.advent2026?.days?.[d]?.claimed){adventPage2026('Эта награда уже получена в другой вкладке. Обнови игру.');return}
