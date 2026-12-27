@@ -957,7 +957,9 @@ function read253(){
 }
 let book253;
 try{book253=read253()}catch{book253={owned:[0],team:[0],wins:[0,0,0],maps:[0,0],opened:0,boxes:0,shards:0,perfect:0,stars:0,relic:false}}
+let legendNotice258=false;
 function change253(fn){
+ legendNotice258=false;
  try{
   const next=read253();
   if(!fn(next)){book253=next;return false}
@@ -966,6 +968,7 @@ function change253(fn){
   const raw=JSON.stringify(next);localStorage.setItem(key253,raw);
   if(localStorage.getItem(key253)!==raw)throw Error();
   book253=next;
+  legendNotice258=syncLegend258(next);
   if(next.gold256)window.unlock256?.();if(next.relic){try{window.heroMedal254?.()}catch{ /* The main album also checks the core on load. */ }}
   return true
  }catch{alert('Не удалось сохранить прогресс защиты. Проверь место в браузере.');return false}
@@ -1049,6 +1052,21 @@ function all256(b){
  });
  return rows
 }
+function legendProgress258(b){
+ const count=rows=>rows.filter(([,v,n])=>Number.isFinite(v)&&v>=n).length;
+ const quests=count(all256(b)),trials=count(expert254(b));
+ return {quests,trials,complete:quests===55&&trials===12}
+}
+function syncLegend258(b){
+ try{
+  if(legendProgress258(b).complete&&typeof recordMedals191==='function')return !!recordMedals191(['legend258']);
+ }catch{ /* Recheck saved defense progress on the next load. */ }
+ return false
+}
+function legendCard258(b){
+ const p=legendProgress258(b);
+ return '<div class="relic253">'+(p.complete?'✓ ':'')+'Легенда обороны<p>Задания '+p.quests+'/55 · Испытания '+p.trials+'/12</p><p>'+(p.complete?'Медаль открыта в основной игре!':'Заверши оба списка, чтобы получить медаль в основной игре.')+'</p></div>'
+}
 function award253(f){
  if(f.eventDone||!f.hp||f.running||f.left||f.foes.length||f.wave!==f.total)return '';
  let amount=prizes252[f.mode],done=0,old=book253.relic;
@@ -1063,7 +1081,7 @@ function award253(f){
   amount+=done*1000;b.coins=(b.coins||0)+amount;return true
  }))return 'Не удалось сохранить награду';
  f.eventDone=true;
- return '+'+num(amount)+' Велос-монет'+(done?'<br>Заданий выполнено +'+done:'')+(book253.gold256?'<br>Золотая пушка открыта':'')+(book253.relic&&!old?'<br>✦ Ядро героев':'')
+ return (legendNotice258?'🏆 Легенда обороны!<br>':'')+'+'+num(amount)+' Велос-монет'+(done?'<br>Заданий выполнено +'+done:'')+(book253.gold256?'<br>Золотая пушка открыта':'')+(book253.relic&&!old?'<br>✦ Ядро героев':'')
 }
 
 
@@ -1102,6 +1120,7 @@ function menu253(page='lobby',note=''){
    '<p>В каждом ящике один случайный защитник. За повтор получишь осколок. Шансы выпадения</p>'+
    pool256().map(([k,p])=>'<div class="row253">'+unit(k)+'<b>'+num(p)+'%</b>'+(b.owned.includes(k)?'✓':'')+'</div>').join('')+btn('В инвентарь','bag')
  }
+ if(page==='quests'||page==='expert')html=legendCard258(b)+html;
  ui('store','<div class="season253"><header>'+btn('‹ Назад','lobby')+'<b>'+({expert:'Испытания',shop:'Магазин · Ящики',quests:'Задания',bag:'Инвентарь'})[page]+'</b></header><div class="time253">'+left253(31)+'</div>'+(note?'<div role="status" class="note253">'+note+'</div>':'')+html+'</div>')
 }
 function action253(s){
@@ -1119,6 +1138,7 @@ function action253(s){
    if(dup)n.shards++;else{n.owned.push(k);if(n.team.length<5)n.team.push(k)}
    msg='<div class="spin253">'+icon252(k)+'</div>'+builds250[k][0]+' · '+ranks253[k]+'<br>'+(dup?'Повтор · +1 осколок':n.team.includes(k)?'В отряде!':'В инвентаре!');return true
   }))msg='Ящиков нет';
+  if(legendNotice258)msg+='<br>🏆 Легенда обороны!';
   if(book253.opened===10)msg+='<br>Задание +1 000 🪙';if(book253.gold256)msg+='<br>Золотая пушка открыта';if(!had&&book253.relic)msg+='<br>✦ Ядро героев · Страж двух миров'
  }else if(/^team[1-9][0-9]?$/.test(s)&&page253==='bag'){
   const k=+s.slice(4);
@@ -2660,7 +2680,7 @@ function roofUI245(){
   }else if(m.overlay==='pause'){
    body=button('Продолжить','go245','go245')+button(practice?'В меню':'Вернуться в забег','return245')
   }else{
-   body='<p>Запрыгни на кабину бульдозера. У тебя две попытки.</p><p>Беги к трубе со звездой и спрячься до того, как Велос посмотрит вверх. Как только он отвернётся, вставай!</p><p>Продержись <b>45 секунд</b>.</p>'+
+   body='<p>Нажми «Прыжок» на зелёный сигнал. Педя сам попадёт на кабину. У тебя две попытки.</p><p>Беги к трубе со звездой и спрячься до того, как Велос посмотрит вверх. Как только он отвернётся, вставай!</p><p>Продержись <b>45 секунд</b>.</p>'+
     button('Поехали!','go245','go245')+button(practice?'В меню':'Пропустить','return245')
   }
   h='<div class="screen245"><div class="card245"><span>'+note+'</span><h2>'+title+'</h2>'+body+'</div></div>'
@@ -2677,17 +2697,18 @@ function roofUI245(){
   updateRoof245()
  }
 }
+function jumpWindow245(m){return m.truckX<=248&&m.truckX>=155}
 function cue245(m){
  if(m.mode==='board'){
   if(m.ride)return 'На крыше! Держись!';
   if(m.truckX<87)return m.attempt===1?'Ещё одна попытка!':'Бульдозер уехал';
   if(m.y>0)return 'Целься на крышу кабины';
-  return m.truckX<=240&&m.truckX>=196?'Прыгай сейчас!':'Жди сигнала для прыжка'
+  return jumpWindow245(m)?'Прыгай сейчас!':'Жди сигнала для прыжка'
  }
  if(m.phase==='rise')return m.hidden?'Вставай!':'Отлично! Жди новую цель';
  if(m.phase==='look')return 'Велос смотрит! Не вставай';
  if(m.hidden)return 'Тихо! Жди, пока он отвернётся';
- if(Math.abs(roofSpots245[m.goal]-m.x)<=27)return 'Здесь! Прячься!';
+ if(Math.abs(roofSpots245[m.goal]-m.x)<=38)return 'Здесь! Прячься!';
  return (m.x<roofSpots245[m.goal]?'Беги вправо →':'← Беги влево')+(m.phase==='warn'?'  ·  Быстрее!':'  ·  К звезде')
 }
 function updateRoof245(){
@@ -2697,7 +2718,7 @@ function updateRoof245(){
  const set=(n,s)=>{if(n&&n.textContent!==s)n.textContent=s};
  set(counter,ride?m.attempt+' / 2':roofClock245(45-m.t));
  set(cue,cue245(m));set(hide,m.hidden?'Встать':'Спрятаться');
- cue.dataset.tone=ride?(m.truckX<=240&&m.truckX>=196?'rise':'move'):m.phase;
+ cue.dataset.tone=ride?(jumpWindow245(m)?'rise':'move'):m.phase;
  bar.style.transform='scaleX('+cl(ride?(470-m.truckX)/360:(45-m.t)/45)+')'
 }
 function endRoof245(won,reason){
@@ -2726,7 +2747,11 @@ function roofAct245(id){
  if(m.overlay)return;
  if(id==='pause245'){pauseRoof245();return}
  if(m.mode==='board'){
-  if(id==='jump245'&&!m.ride&&m.y===0&&!m.v)m.v=550;
+  if(id==='jump245'&&!m.ride&&m.y===0&&!m.v){
+    // Match the cab to the descending part of the jump during the green cue.
+    m.approach=jumpWindow245(m)?(m.truckX-110)/.786:143;
+    m.v=550
+   }
   return
  }
  if(id!=='hide245')return;
@@ -2737,7 +2762,7 @@ function roofAct245(id){
  }
  if(m.phase==='rise')return;
  const target=roofSpots245[m.goal];
- if(Math.abs(target-m.x)<=27){
+ if(Math.abs(target-m.x)<=38){
   m.hidden=true;m.axis=0;m.run=false;m.x=target
  }
 }
@@ -2751,7 +2776,7 @@ function stepRoof245(dt){
    if(m.ride>=.67){m.mode='seek';roofUI245()}
   }else{
    const oldY=m.y;
-   m.truckX-=143*dt;m.y+=m.v*dt-580*dt*dt;m.v-=1160*dt;
+   m.truckX-=(m.y||m.v?m.approach:jumpWindow245(m)?103:143)*dt;m.y+=m.v*dt-580*dt*dt;m.v-=1160*dt;
    if(m.y<=0)m.y=m.v=0;
    if(oldY>=74&&m.y<=74&&m.v<0&&m.truckX>=76&&m.truckX<=132){
     m.y=74;m.v=0;m.ride=.001;m.onCab=110-m.truckX
@@ -2764,14 +2789,14 @@ function stepRoof245(dt){
  }
  m.t=Math.min(45,m.t+dt);
  const left=ends245[m.round]-m.t;
- const rise=1.10-m.round*.035,look=rise+1.25-m.round*.04;
+ const rise=1.10,look=rise+1.25-m.round*.04;
  m.phase=left>look+.81?'move':left>look?'warn':left>rise?'look':'rise';
  m.gaze=smooth((look+.78-left)/.74)*smooth((left-rise+.22)/.22);
  const target=roofSpots245[m.goal];
  m.dir=(m.phase==='look'||m.phase==='warn'?1:-1)*(target>195?1:-1);
  m.duck=Math.max(0,Math.min(1,m.duck+(m.hidden?1:-1)*dt*7.5));
  m.run=!!m.axis&&!m.hidden&&m.duck<.4;
- if(m.run){m.face=m.axis;m.x=Math.max(30,Math.min(360,m.x+m.axis*dt*210))}
+ if(m.run){m.face=m.axis;m.x=Math.max(30,Math.min(360,m.x+m.axis*dt*250))}
  if(m.phase==='look'&&!m.hidden){endRoof245(false,'Велос тебя заметил. Добеги до звезды и нажми «Спрятаться».');return}
  if(left<1e-8){
   if(m.hidden){endRoof245(false,'Не успел встать! Когда Велос отвернётся, сразу нажми «Встать».');return}
@@ -5076,6 +5101,7 @@ function frame(now){
 }
 document.addEventListener('visibilitychange',()=>{previous=0;wake()});
 syncWinter247();
+syncLegend258(book253);
 styleItems();wake();
 openWinter241();
 })();
