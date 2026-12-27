@@ -684,12 +684,15 @@ function adventClaim2026(d){
 const lanes248=[['Лёгкая',3,10000,'#087358'],['Средняя',5,50000,'#995006'],['Сложная',10,250000,'#b62949']];
 const css248=document.createElement('style');
 css248.textContent=`
-#festival #iceUI .square248 button{font-size:3.45cqw;border-radius:2.6cqw}
-#festival #iceUI .square248 .stall248{position:absolute;top:28%;height:9%;width:29%;flex-direction:column;background:linear-gradient(#b03742,#792346);border-top:1.3cqw solid white}
-#festival #iceUI .square248 .paths248{position:absolute;inset:61% 3% 2%;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5cqw;grid-template-rows:1.65fr 1fr 1fr 1fr}
-#festival #iceUI .square248 .lane248{flex-direction:column;gap:.4cqw;font-size:3.9cqw;border-top:1cqw solid #fff}
-#festival #iceUI .square248 .lane248 span{color:#fff4ad;font-size:3.5cqw}
-#festival #iceUI .square248 .lane248 i{font:700 3.1cqw system-ui;color:#fff}
+#festival #iceUI .square248 .dock249{position:absolute;inset:auto 5% 3%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw;padding:2cqw;background:#081c3cca;border-radius:5cqw;border:1px solid #a4e3ff44}
+#festival #iceUI .square248 .dock249 button{height:max(42px,11.5cqw);font:800 3.6cqw/1.12 system-ui;border-radius:3cqw;white-space:normal;gap:1cqw}
+#festival #iceUI .dock249 .play249{grid-column:span 2;background:linear-gradient(#ffdf7a,#ffad33);color:#252144;font-size:4.4cqw}
+#festival #iceUI .dock249 .defense249{background:linear-gradient(#7857ba,#463382)}
+#festival #iceUI .dock249 .calendar249{background:linear-gradient(#137a92,#0c506c)}
+#festival #iceUI .dock249 .extras249{grid-column:span 2;background:#102b51}
+#festival #iceUI .dock249 .lane248{grid-column:span 2;justify-content:space-between;padding:0 4cqw}
+#festival #iceUI .dock249 .lane248 span{color:#fff2ac}
+#festival #iceUI .dock249 .lane248 i{font:650 3.2cqw system-ui}
 #festival #iceUI .square248 .note244{z-index:4;pointer-events:none}
 @keyframes bounce248{to{transform:translateY(-1.4cqw) rotate(8deg)}}
 .gift248{display:inline-block;animation:bounce248 .56s ease-in-out infinite alternate}
@@ -702,11 +705,22 @@ css248.textContent=`
 document.head.append(css248);
 function plaza248(target,claimed){
  const ready=adventReady2026();
- return '<button class="stall248" style="left:3%" data-id="store">🛍️ Магазин</button><button class="stall248" style="right:3%;background:#135492" data-id="advent2026"><span class="'+(ready?'gift248':'')+'">'+(ready?'🎁 ×'+ready:'📅')+'</span>Календарь</button><div class="paths248">'+
- lanes248.map(([name,n,c,color],i)=>'<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="lane248-'+i+'">'+name+'<i>'+n+' '+(n===3?'босса':'боссов')+'</i><span>+'+num(c)+' ❄</span></button>').join('')+
- '<button style="grid-column:span 2;background:#ffc755;color:#272043" data-id="run">▶ Забег · '+target+'</button>'+button('🎒 Вещи','bag247')+
- '<button style="grid-column:span 2;background:#633da4" data-id="def248">🛡 Защита подарка</button>'+button(claimed?'✓ Получено':'🎁 Подарок','gift')+
- button('Костюмы','looks')+button('Этапы','map247')+button('Ещё •••','more248')+'</div>'
+ const gift=ready?'<span class="gift248">🎁 ×'+ready+'</span>':'';
+ return '<div class="dock249">'+button('▶ Забег · '+target,'run','play249')+
+  button('Три дорожки','paths249')+button('Защита подарка','def248','defense249')+
+  button('Магазин','store')+button(gift+'Педный календарь','advent2026','calendar249')+
+  button(claimed?'Ещё •••':'Ещё •••  🎁','more248','extras249')+'</div>'
+}
+function panel249(contents){
+ ui('home','<div class="main244 square248"><div class="dock249">'+contents+button('‹ На площадь','home','extras249')+'</div></div>')
+}
+function paths249(){
+ panel249(lanes248.map(([name,n,c,color],i)=>'<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="lane248-'+i+'">'+name+'<i>'+n+' '+(n===3?'босса':'боссов')+'</i><span>+'+num(c)+' ❄</span></button>').join(''))
+}
+function more249(){
+ panel249(button('Вещи','bag247')+button('Костюмы','looks')+button('Этапы','map247')+
+  (save.day===today()?'<button disabled>✓ Получено</button>':button('🎁 Подарок','gift'))+
+  button('Мини-игры','minis247')+button('Достижения','awards')+button('Заставка','intro','extras249'))
 }
 function nextLane248(lane){
  startRun();R.lane248=lane;controls(true)
@@ -4276,7 +4290,8 @@ function act(id){
   def248={money:110,hp:5,wave:0,kind:0,towers:[],foes:[],shots:[],note:'Выбери пушку и нажми на +'};
   defenseUI248();return
  }
- if(state==='home'&&id==='more248'){ui('home','<div class="iceStack">'+button('Мини-игры','minis247')+button('Достижения','awards')+button('Заставка','intro')+button('На площадь','home')+'</div>');return}
+ if(state==='home'&&id==='more248'){more249();return}
+ if(state==='home'&&id==='paths249'){paths249();return}
  if(state==='home'&&/^lane248-[012]$/.test(id)){
   const i=+id.slice(-1),[label,n,bonus]=lanes248[i];
   ui('home','<div class="iceStack"><strong>'+label+' · '+n+' '+(n===3?'босса':'боссов')+' подряд<br>Бонус +'+num(bonus)+' ❄<br>Каждый этап расходует запасы как в забеге. Выход или поражение прерывает серию.</strong>'+button('Начать серию','series248-'+i,'hot')+button('Назад','home')+'</div>');return
