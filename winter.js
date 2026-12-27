@@ -1249,18 +1249,30 @@ function stepDefense248(dt){
  f.towers.forEach((t,i)=>{
   if(t.kind===3)return;
   const [x,y]=pads248[i],area=area255(t.kind),range=range251(t);
-  const near=f.foes.filter(o=>o.hp>0&&Math.hypot(x-o.pos[0],y-o.pos[1])<range).sort((a,b)=>(t.strong?b.hp-a.hp:0)||b.d-a.d);
-  t.target252=near[0]||null;t.wait-=dt;if(!near.length)return;
-  t.angle=Math.atan2(near[0].pos[1]-y,near[0].pos[0]-x);
+  t.wait-=dt;
+  const near=t.near257??=[];near.length=0;
+  let best=null,second=null;
+  const multi=base256(t.kind)===6&&t.wait<=0;
+  for(const o of f.foes){
+   if(o.hp<=0)continue;
+   const dx=x-o.pos[0],dy=y-o.pos[1];
+   if(dx*dx+dy*dy>=range*range)continue;
+   if(area&&t.wait<=0)near.push(o);
+   if(!best||((t.strong?o.hp-best.hp:0)||o.d-best.d)>0){second=best;best=o}
+   else if(multi&&(!second||((t.strong?o.hp-second.hp:0)||o.d-second.d)>0))second=o
+  }
+  t.target252=best;if(!best)return;
+  t.angle=Math.atan2(best.pos[1]-y,best.pos[0]-x);
   if(t.wait>0)return;
+  if(!area){near.push(best);if(multi&&second)near.push(second)}
   const kind=base256(t.kind);t.wait=[.43,.55,1.18,0,.25,.8,.38,.93,.65,.31][kind];
-  for(const e of area?near:near.slice(0,kind===6?2:1)){
+  for(const e of near){
    e.hp-=Math.ceil(factor256(t.kind)*(kind===9?(9+4*t.lv)*(e.boss?2:1):kind===8?3+3*t.lv:kind===7?9+6*t.lv:kind===6?4+3*t.lv:kind===5?5+3*t.lv:kind===4?3+2*t.lv:kind===1?1+t.lv:2+2*t.lv));
    if(kind===1||kind===8){e.slow=1.3;e.rate=(kind===1?.62:.65)-.1*t.lv}
    if(!area)f.shots.push({x,y,end:e.pos,range:0,life:.22,c:colors253[t.kind],ray:kind===9})
    if(e.hp<=0){f.money+=8;if(e.boss)f.bossKill=true}
   }
-  if(area)f.shots.push({x,y,end:near[0].pos,range,life:.22,c:colors253[t.kind]})
+  if(area)f.shots.push({x,y,end:best.pos,range,life:.22,c:colors253[t.kind]})
  });
  f.shots=f.shots.filter(o=>(o.life-=dt)>0);
  f.foes=f.foes.filter(e=>e.hp>0);
@@ -1273,20 +1285,32 @@ function stepDefense248(dt){
   f.money+=35;f.delay=8;f.note='Волна отбита! +35 монет';f.flash=2;defenseUI248()
  }
 }
+const art257=new Map();
+function tower257(id,img,k){
+ if(!art257.has(id)){
+  const tile=document.createElement('canvas');tile.width=tile.height=96;
+  const pen=tile.getContext('2d'),base=base256(id);
+  if(id>=10||base===4||base===5)pen.filter='hue-rotate('+(id>=10?id*61%360:base===4?265:98)+'deg)';
+  pen.drawImage(img,k%2*192,k>1?192:0,192,192,0,0,96,96);
+  art257.set(id,tile)
+ }
+ return art257.get(id)
+}
 function guardArt250(t,x,y){
+ const id=t.kind;
  at(x,y,1,()=>{
-  if(t.kind>=10){dot(0,0,30,colors253[t.kind]);ctx.filter='hue-rotate('+(t.kind*61%360)+'deg)';t={...t,kind:base256(t.kind)}}const c=['#ff9e35','#53dbff','#fdfdff','#73eebd'][t.kind];
+  if(t.kind>=10){dot(0,0,30,colors253[t.kind]);t={...t,kind:base256(t.kind)}}const c=['#ff9e35','#53dbff','#fdfdff','#73eebd'][t.kind];
   const img=t.kind>=6?atlas255:atlas252;
   if(img.complete&&img.naturalWidth){
    ctx.save();ctx.scale(1,.33);dot(0,48,24,'#031b3a66');ctx.restore();
    const sz=55+t.lv*3,k=t.kind>=6?t.kind-6:t.kind%4;
-   ctx.save();if(t.kind===4||t.kind===5)ctx.filter=t.kind===4?"hue-rotate(265deg)":"hue-rotate(98deg)";
+   ctx.save();
    if(single255(t.kind)){
     if(cos(t.angle)<0)ctx.scale(-1,1);
     ctx.rotate(Math.asin(sin(t.angle))*.34);
     if(t.wait>(k===0?.33:.45))ctx.translate(-3,0)
    }
-   ctx.drawImage(img,k%2*192,k>1?192:0,192,192,-sz/2,-sz/2-5,sz,sz);
+   ctx.drawImage(tower257(id,img,k),-sz/2,-sz/2-5,sz,sz);
    ctx.restore()
   }else{
   dot(0,3,22,navy);dot(0,0,20,'#526ea4');dot(0,0,17,'#1e324f');
@@ -1329,8 +1353,7 @@ function walker250(e,wave){
 
  if(e.hp<e.max||e.boss){const h=y-(e.boss?51:23);rect(x-14,h,28,4,navy,2);rect(x-14,h,28*e.hp/e.max,4,'#44df80',2)}
 }
-function drawDefense248(){
- const f=def248;
+function scenery257(f){
  rect(0,0,390,680,f.map?grad(0,680,'#281946','#83473e','#c77846','#43254c'):grad(0,680,'#101c43','#215853','#368e6c','#103255'));
  ctx.save();ctx.beginPath();ctx.rect(0,0,390,128);ctx.clip();ctx.scale(1,.69);citySky(ctx,f.map?'autumn':'winter');ctx.restore();
  rect(0,0,390,60,'#081332aa');
@@ -1346,10 +1369,24 @@ function drawDefense248(){
  }
  txt(modes255[f.mode][0]+' · '+f.total+' '+(f.total===3?'волны':'волн'),183,34,15,gold);
  rect(14,61,362,34,'#071b3ac9',15);
- txt('♥ '+f.hp+' / '+f.limit+'    •    Щит '+f.armor+'    •    '+f.money+' монет',195,84,16);
+
  const line=road248.flat();ribbon('#102750',54,...line);ribbon('#db9766',48,...line);ribbon('#ffe0a0',34,...line);
  for(let d=40;d<1130;d+=65){const pos=pos248(d);if(!pos)break;const [x,y]=pos;dot(x,y,3,'#71b7df')}
  rect(265,532,105,16,navy,8);rect(268,533,99,5,gold,2);
+
+}
+function drawDefense248(){
+ const f=def248;
+ if(!f.landscape){
+  const surface=document.createElement('canvas'),main=ctx;
+  surface.width=C.width;surface.height=C.height;
+  try{
+   ctx=surface.getContext('2d',{alpha:false});ctx.scale(C.width/390,C.height/680);
+   scenery257(f);f.landscape=surface
+  }finally{ctx=main}
+ }
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(f.landscape,0,0);ctx.restore();
+  txt('♥ '+f.hp+' / '+f.limit+'    •    Щит '+f.armor+'    •    '+f.money+' монет',195,84,16);
  actor(true,295,536,62,false,false);actor(false,339,536,50,false,false);
  if(f.armor){ctx.strokeStyle='#79ffdd';ctx.lineWidth=3;ctx.beginPath();ctx.arc(316,507,54,0,7);ctx.stroke()}
  const chosen=f.towers[f.selected];
@@ -5016,14 +5053,17 @@ function wake(){
 function frame(now){
  pending=false;
  if(state==='off'||state==='store'||document.hidden){previous=0;return}
- const limit=state==='film254'||state==='def248'||state==='run'||state==='roof'||state==='mini'?0:state==='intro'?32:49;
+ const limit=state==='def248'||state==='film254'?31:state==='run'||state==='roof'||state==='mini'?0:state==='intro'?32:49;
  if(previous&&now-previous<limit){wake();return}
  const dt=previous?Math.min(.066,(now-previous)/1000):0;
  previous=now;clock+=dt;
  if(state==='home'&&Math.floor(clock)!==Math.floor(clock-dt)){const badge=U.querySelector('.winter253');if(badge)badge.textContent=left253(10)}
  if(state==='intro'){if(time<8&&time+dt>=8)bells();time+=dt;if(time>=15.6)home()}
  if(state==='film254'&&(reel254+=dt)>=10.5)endFilm254();
- if(state==='def248')stepDefense248(dt);
+ if(state==='def248'){
+  const n=Math.max(1,Math.ceil(dt*60-.001));
+  for(let j=0;j<n&&state==='def248';j++)stepDefense248(dt/n)
+ }
  if(state==='roof')stepRoof245(dt);
  if(state==='mini')stepMini247(dt);
  if(state==='run'){
@@ -5032,7 +5072,7 @@ function frame(now){
  const ticks=Math.max(1,Math.ceil(dt*120));
  for(let i=0;i<ticks&&state==='run';i++)step(dt/ticks)
 }
- ctx=C.getContext('2d');let scale=C.width/390;ctx.setTransform(scale,0,0,scale,0,0);render();wake()
+ ctx=C.getContext('2d');let scale=C.width/390;ctx.setTransform(scale,0,0,scale,0,0);render();if(state==="defResult251"||(state==="def248"&&def248.paused)||(state==="defMenu251"&&page253!=="lobby")){previous=0;return}wake()
 }
 document.addEventListener('visibilitychange',()=>{previous=0;wake()});
 syncWinter247();
