@@ -687,7 +687,12 @@ css248.textContent=`
 #festival #iceUI .square248 .dock249{position:absolute;inset:auto 5% 3%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw;padding:2cqw;background:#081c3cca;border-radius:5cqw;border:1px solid #a4e3ff44}
 #festival #iceUI .square248 .dock249 button{height:max(42px,11.5cqw);font:800 3.6cqw/1.12 system-ui;border-radius:3cqw;white-space:normal;gap:1cqw}
 #festival #iceUI .dock249 .play249{grid-column:span 2;background:linear-gradient(#ffdf7a,#ffad33);color:#252144;font-size:4.4cqw}
-#festival #iceUI .dock249 .defense249{background:linear-gradient(#7857ba,#463382)}
+#festival #iceUI.defMenu251 .main244{position:absolute;inset:0;isolation:isolate}
+#welcome-menu .start23 #defense251{grid-column:1/-1;color:#fff5ba;background:linear-gradient(135deg,#433591,#185685);border:1px solid #9edcff;box-shadow:0 3px #102453;cursor:pointer}
+#festival #iceUI .dock249 .more251{background:#142f57}
+#festival #iceUI .pick250.top251{inset:19% 3% auto}
+#festival #iceUI .pick250 .tools251{display:flex;gap:1.5cqw;justify-content:center;margin-top:2cqw}
+#festival #iceUI .pick250 .tools251 button{flex:1;font-size:3.35cqw}
 #festival #iceUI .dock249 .calendar249{background:linear-gradient(#137a92,#0c506c)}
 #festival #iceUI .dock249 .extras249{grid-column:span 2;background:#102b51}
 #festival #iceUI .dock249 .lane248{grid-column:span 2;justify-content:space-between;padding:0 4cqw}
@@ -710,9 +715,9 @@ function plaza248(target,claimed){
  const ready=adventReady2026();
  const gift=ready?'<span class="gift248">🎁 ×'+ready+'</span>':'';
  return '<div class="dock249">'+button('▶ Забег · '+target,'run','play249')+
-  button('Три дорожки','paths249')+button('Защита подарка','def248','defense249')+
+  button('Три дорожки','paths249')+
   button('Магазин','store')+button(gift+'Педный календарь','advent2026','calendar249')+
-  button(claimed?'Ещё •••':'Ещё •••  🎁','more248','extras249')+'</div>'
+  button(claimed?'Ещё •••':'Ещё •••  🎁','more248','more251')+'</div>'
 }
 function panel249(contents){
  ui('home','<div class="main244 square248"><div class="dock249">'+contents+button('‹ На площадь','home','extras249')+'</div></div>')
@@ -736,6 +741,34 @@ function laneWin248(r){
 }
 // Gift defence uses its own short-lived snow supply, never the player's balance.
 let def248;
+const defenseEntry251=document.createElement('button');
+defenseEntry251.type='button';defenseEntry251.id='defense251';
+defenseEntry251.textContent='🛡 Защита Велоса и Педи';
+$('iceGo').after(defenseEntry251);
+function openDefense251(){
+ if(state!=='off')return;
+ $('welcome').inert=true;D.hidden=false;chooseDefense251()
+}
+defenseEntry251.onclick=openDefense251;
+function chooseDefense251(){
+ def248=null;
+ ui('defMenu251','<div class="main244 square248"><div class="dock249">'+
+ lanes248.map(([name,,,color],i)=>'<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="mode250-'+i+'">'+name+'<span>'+[3,5,7][i]+' '+(i?'волн':'волны')+'</span></button>').join('')+button('‹ Главное меню','leave251','extras249')+'</div></div>')
+}
+function drawBase251(){
+ rect(0,0,390,680,grad(0,680,'#141c48','#465599','#ed9b80','#2c4868','#0d213e'));
+ for(let i=0;i<14;i++){
+  let h=51+i*37%101;rect(i*30,313-h,29,h,'#2a3965');
+  for(let j=0;j<9;j++)if(15*j+25<h)rect(i*30+7,323-h+15*j,14,5,j%3?gold:'#5882a3')
+ }
+ rect(0,312,390,368,grad(312,368,'#327774','#0a2543'));
+ txt('ЗАЩИТА',195,66,24,gold);txt('Велоса и Педи',195,108,36);
+ actor(true,145,348,183,false,false);actor(false,254,350,140,false,false);
+ txt('Не пропусти Крокозябр к героям!',195,389,18);
+ txt('На подготовку до первой волны — 15 сек.',195,416,14,gold)
+}
+function sell251(t){return Math.floor((builds250[t.kind][1]+35*t.lv*(t.lv-1)/2)*.6)}
+function range251(t){return t.kind===2?108+12*t.lv:132+10*t.lv}
 const road248=[[-20,151],[302,151],[302,291],[85,291],[85,443],[316,443],[316,531]];
 const pads248=[[111,219],[232,222],[158,367],[275,368],[211,511]];
 function pos248(d){
@@ -746,22 +779,24 @@ function pos248(d){
  return null
 }
 const builds250=[
- ['Снегомёт',50,'Бьёт по одному',l=>'Урон '+(2+2*l)+' · дальность '+(132+10*l)],
+ ['Бластер',50,'Бьёт по одному',l=>'Урон '+(2+2*l)+' · дальность '+(132+10*l)],
  ['Ледяная пушка',60,'Замедляет',l=>'Урон '+(1+l)+' · замедление '+(38+10*l)+'%'],
  ['Снеговик',75,'Бьёт по площади',l=>'Урон всем рядом '+(2+2*l)+' · радиус '+(108+l*12)],
- ['Щит подарка',40,'Ловит удары',l=>'Защита на волну +'+(l+1)]
+ ['Щит героев',40,'Ловит удары',l=>'Защита на волну +'+(l+1)]
 ];
 function defenseUI248(){
  const f=def248,i=f.selected,t=f.towers[i];
  let menu='';
  if(i>=0&&!f.paused){
   const info=t?builds250[t.kind]:null;
-  menu='<div class="pick250"><div style="display:flex;justify-content:space-between;align-items:center">'+
-   (t?info[0]+' · Ур. '+t.lv:'Построить · снежки')+button('Закрыть','close250')+'</div>'+
-   (t?'<p>'+info[3](t.lv)+'</p>'+(t.lv<3?'<p>Дальше · '+info[3](t.lv+1)+'</p>'+button('Улучшить · '+(t.lv*35),'up250'):'Максимальный уровень'):
+  menu='<div class="pick250'+(i>=2?' top251':'')+'"><div style="display:flex;justify-content:space-between;align-items:center">'+
+   (t?info[0]+' · Ур. '+t.lv:'Построить · монеты')+button('Закрыть','close250')+'</div>'+
+   (t?'<p>'+info[3](t.lv)+'</p>'+(t.lv<3?'<p>Дальше · '+info[3](t.lv+1)+'</p>'+button('Улучшить · '+(t.lv*35),'up250'):'Максимальный уровень')+
+   '<div class="tools251">'+(t.kind<2?button(t.strong?'Цель · сильный':'Цель · первый','target251'):'')+
+   button('Продать · +'+sell251(t),'sell251')+'</div>':
     '<div class="choices250">'+builds250.map(([name,cost,desc],k)=>button(name+' · '+cost+'<small>'+desc+'</small>','buy250-'+k)).join('')+'</div>')+'</div>'
  }
- ui('def248','<div class="def248"><div style="display:flex;justify-content:space-between;height:10cqw">'+button('‹ Площадь','home')+button(f.paused?'Продолжить':'Ⅱ Пауза','stop248')+'</div>'+
+ ui('def248','<div class="def248"><div style="display:flex;justify-content:space-between;height:10cqw">'+button('‹ Меню','leave251')+button(f.paused?'Продолжить':'Ⅱ Пауза','stop248')+'</div>'+
  (f.paused?'':pads248.map(([x,y],j)=>'<button aria-label="'+(f.towers[j]?builds250[f.towers[j].kind][0]+' уровень '+f.towers[j].lv:'Площадка '+(j+1))+'" data-id="pad248-'+j+'" class="pad248 '+(f.towers[j]?'built248':'')+'" style="left:'+x/3.9+'%;top:'+y/6.8+'%"></button>').join(''))+menu+'</div>')
 }
 function defenseAct248(id){
@@ -772,10 +807,15 @@ function defenseAct248(id){
  else if(id==='close250')f.selected=-1;
  else if(f.selected>=0){
   const t=f.towers[f.selected];
+  if(t&&id==='target251'&&t.kind<2){t.strong=!t.strong;defenseUI248();return}
+  if(t&&id==='sell251'){
+   f.money+=sell251(t);if(t.kind===3)f.armor=Math.max(0,f.armor-t.lv-1);
+   delete f.towers[f.selected];f.selected=-1;defenseUI248();return
+  }
   const buy=!t&&/^buy250-[0-3]$/.test(id);
   if(!buy&&!(t&&id==='up250'&&t.lv<3))return;
   const k=buy?+id.slice(-1):t.kind,cost=buy?builds250[k][1]:35*t.lv;
-  if(f.money<cost){f.note='Не хватает снежков · ещё '+(cost-f.money);f.flash=2;return}
+  if(f.money<cost){f.note='Не хватает монет · ещё '+(cost-f.money);f.flash=2;return}
   f.money-=cost;
   if(buy)f.towers[f.selected]={kind:k,lv:1,wait:0,angle:-Math.PI/2};
   else t.lv++;
@@ -802,8 +842,8 @@ function stepDefense248(dt){
  }
  f.towers.forEach((t,i)=>{
   if(t.kind===3)return;
-  const [x,y]=pads248[i],area=t.kind===2,range=area?108+12*t.lv:132+10*t.lv;
-  const near=f.foes.filter(o=>o.hp>0&&Math.hypot(x-o.pos[0],y-o.pos[1])<range).sort((a,b)=>b.d-a.d);
+  const [x,y]=pads248[i],area=t.kind===2,range=range251(t);
+  const near=f.foes.filter(o=>o.hp>0&&Math.hypot(x-o.pos[0],y-o.pos[1])<range).sort((a,b)=>(t.strong?b.hp-a.hp:0)||b.d-a.d);
   t.wait-=dt;if(!near.length)return;
   t.angle=Math.atan2(near[0].pos[1]-y,near[0].pos[0]-x);
   if(t.wait>0)return;
@@ -820,9 +860,9 @@ function stepDefense248(dt){
  if(!f.hp||(!f.left&&!f.foes.length)){
   f.running=false;f.shots=[];
   if(!f.hp||f.wave===f.total){
-   ui('home','<div class="iceStack"><strong>'+(f.hp?'Подарок спасён! '+f.total+' / '+f.total+' волн':'Подарок унесли!')+'</strong>'+button('Повторить','mode250-'+f.mode,'hot')+button('Сложность','def248')+button('На площадь','home')+'</div>');return
+   ui('defResult251','<div class="iceStack"><strong style="color:white;text-shadow:none;background:#10264c;padding:12px;border-radius:15px">'+(f.hp?'Герои спасены! '+f.total+' / '+f.total+' волн':'Крокозябры прорвались!')+'</strong>'+button('Повторить','mode250-'+f.mode,'hot')+button('Сложность','def248')+button('Главное меню','leave251')+'</div>');return
   }
-  f.money+=35;f.delay=8;f.note='Волна отбита! +35 снежков';f.flash=2;defenseUI248()
+  f.money+=35;f.delay=8;f.note='Волна отбита! +35 монет';f.flash=2;defenseUI248()
  }
 }
 function guardArt250(t,x,y){
@@ -863,18 +903,28 @@ function walker250(e,wave){
 }
 function drawDefense248(){
  const f=def248;
- rect(0,0,390,680,grad(0,680,'#101d45','#205485','#247285','#132951'));
- for(let j=0;j<10;j++)tree(j%2?370:20,210+j*43,.32+j%3*.06);
- for(let i=0;i<65;i++)dot(i*73%390,(i*157+f.time*14)%680,1.5,'#efffff99');
+ rect(0,0,390,680,grad(0,680,'#101c43','#215853','#368e6c','#103255'));
+ for(let i=0;i<52;i++){
+  const x=i*79%390,y=125+i*131%430;
+  dot(x,y,5+i%7,'#20584366');dot(x-3,y-4,3,'#a3df8a55')
+ }
+ for(let j=0;j<8;j++){
+  let x=j%2?369:23,y=189+j*43;
+  rect(x-4,y,8,21,'#56352f');dot(x,y,19,'#124837');dot(x-3,y-6,16,'#5eaf64');dot(x-6,y-12,9,'#a1d771')
+ }
  txt(lanes248[f.mode][0]+' · '+f.total+' '+(f.total===3?'волны':'волн'),183,34,15,gold);
  rect(14,61,362,34,'#071b3ac9',15);
- txt('♥ '+f.hp+' / 5    •    Щит '+f.armor+'    •    '+f.money+' снежков',195,84,16);
- const line=road248.flat();ribbon('#102750',54,...line);ribbon('#a5d6ed',48,...line);ribbon('#e1faff',34,...line);
+ txt('♥ '+f.hp+' / 5    •    Щит '+f.armor+'    •    '+f.money+' монет',195,84,16);
+ const line=road248.flat();ribbon('#102750',54,...line);ribbon('#db9766',48,...line);ribbon('#ffe0a0',34,...line);
  for(let d=40;d<1130;d+=65){const [x,y]=pos248(d);dot(x,y,3,'#71b7df')}
- at(316,525,1,()=>{
-  if(f.armor){ctx.strokeStyle='#79ffdd';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-4,36,0,7);ctx.stroke()}
-  rect(-21,-17,42,36,'#bd264f',5);rect(-25,-22,50,12,red,3);rect(-4,-23,8,42,gold);ribbon(gold,5,-1,-22,-15,-34,-19,-25,0,-21,15,-34,19,-25,1,-21)
- });
+ rect(265,532,105,16,navy,8);rect(268,533,99,5,gold,2);
+ actor(true,295,536,62,false,false);actor(false,339,536,50,false,false);
+ if(f.armor){ctx.strokeStyle='#79ffdd';ctx.lineWidth=3;ctx.beginPath();ctx.arc(316,507,54,0,7);ctx.stroke()}
+ const chosen=f.towers[f.selected];
+ if(chosen&&chosen.kind!==3&&!f.paused){
+  const [x,y]=pads248[f.selected];ctx.save();ctx.beginPath();ctx.arc(x,y,range251(chosen),0,7);
+  ctx.fillStyle='#65eaff33';ctx.fill();ctx.strokeStyle='#bdfbff';ctx.lineWidth=2;ctx.stroke();ctx.restore()
+ }
  pads248.forEach(([x,y],i)=>{
   if(i===f.selected)dot(x,y,29,gold);
   if(f.towers[i])guardArt250(f.towers[i],x,y);
@@ -4369,11 +4419,12 @@ function intro(){time=-4.4;D.hidden=false;try{audio??=new AudioContext();audio.r
 function pause(){if(!R.training247)persist();R.held=R.duck247=false;R.attackPointer247=R.duckPointer247=null;ui('home','<div class="iceStack"><strong>Пауза · Этап '+R.n+' · '+cash()+'</strong>'+button('Продолжить','continue','hot')+button('Закончить забег','home')+'</div>')}
 function act(id){
  if(!id)return;
- if(state==='def248'&&id!=='home'){defenseAct248(id);return}
- if(state==='home'&&id==='def248'){
-  panel249('<strong style="grid-column:span 2;color:white;text-shadow:none;text-align:center">Защита подарка</strong>'+lanes248.map(([name,,,color],i)=>'<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="mode250-'+i+'">'+name+'<span>'+[3,5,7][i]+' '+(i?'волн':'волны')+'</span></button>').join(''));return
+ if(id==='leave251'&&['def248','defMenu251','defResult251'].includes(state)){
+  state='off';def248=null;D.hidden=true;$('welcome').inert=false;defenseEntry251.focus();return
  }
- if(state==='home'&&/^mode250-[012]$/.test(id)){
+ if(state==='def248'){defenseAct248(id);return}
+ if(state==='defResult251'&&id==='def248'){chooseDefense251();return}
+ if((state==='defMenu251'||state==='defResult251')&&/^mode250-[012]$/.test(id)){
   const mode=+id.slice(-1);
   def248={mode,total:3+2*mode,money:110,hp:5,armor:0,wave:0,time:0,delay:15,flash:0,selected:-1,towers:[],foes:[],shots:[],note:''};
   defenseUI248();return
@@ -4443,6 +4494,7 @@ U.onclick=e=>act(e.target.closest('button')?.dataset.id);
 function openWinter241(){
  if(state!=='off')return;
  const route=window.location?.search||'';
+ if(/[?&]defense=heroes(?:&|$)/.test(route)){openDefense251();return}
  if(/[?&]square=winter(?:&|$)/.test(route)){$('welcome').inert=true;D.hidden=false;home();return}
  if(/(?:^|[?&])(map|mini|bosses)=winter(?:&|$)/.test(route)){
   $('welcome').inert=true;D.hidden=false;
@@ -4474,7 +4526,11 @@ D.onpointerup=D.onpointercancel=e=>{
  if(R.attackPointer247===e.pointerId){R.held=false;R.attackPointer247=null}
  if(R.duckPointer247===e.pointerId){duck247(false);R.duckPointer247=null}
 };
-for(let type of ['keydown','keyup'])window.addEventListener(type,e=>{if(state==='off'||$('collection247').open)return;e.stopImmediatePropagation();if(state==='mini'){miniKey247(e,type);return}if(state==='roof'){keyRoof245(e,type);return}if(state==='wardrobe'){
+for(let type of ['keydown','keyup'])window.addEventListener(type,e=>{if(state==='off'||$('collection247').open)return;e.stopImmediatePropagation();if(['def248','defMenu251','defResult251'].includes(state)){
+ if(type==='keydown'&&e.code==='Escape'&&!e.repeat){e.preventDefault();act(state==='def248'?(def248.selected>=0&&!def248.paused?'close250':'stop248'):'leave251')}
+ return
+}
+if(state==='mini'){miniKey247(e,type);return}if(state==='roof'){keyRoof245(e,type);return}if(state==='wardrobe'){
  if(type==='keydown'&&['Escape','ArrowLeft','ArrowRight'].includes(e.code)){
   e.preventDefault();act(e.code==='Escape'?'back244':e.code==='ArrowLeft'?'prev244':'next244')
  }
@@ -4483,7 +4539,7 @@ for(let type of ['keydown','keyup'])window.addEventListener(type,e=>{if(state===
 if(offer240&&type==='keydown'&&e.code==='Escape'){close240(false);return}if(state==='store'&&detail242!==null&&type==='keydown'&&e.code==='Escape'){act('all242');return}if(state==='ready'&&['Space','Enter'].includes(e.code)&&type==='keydown'){e.preventDefault();controls();return}if(state!=='run')return;e.preventDefault();if(R.down){if(type==='keydown'&&!e.repeat){if(e.code==='Escape')pause();else if(['Space','Enter','ArrowUp'].includes(e.code))requestRise()}return}if(e.code==='KeyX')R.held=type==='keydown';if(e.code==='ArrowDown'||e.code==='KeyS')duck247(type==='keydown');if(type==='keydown'&&!e.repeat){if(e.code==='Escape')pause();if(['Space','ArrowUp'].includes(e.code))jump23()}},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='def248'){def248.paused=true;defenseUI248()}else if(document.hidden&&state==='run')pause();else if(document.hidden&&state==='roof')pauseRoof245();else if(document.hidden&&state==='mini')pauseMini247()});
 function render(){
-if(state==='def248')drawDefense248();else if(state==='intro')story(time);
+if(state==='defMenu251'||state==='defResult251')drawBase251();else if(state==='def248')drawDefense248();else if(state==='intro')story(time);
 else if(state==='roof')renderRoof245();
 else if(state==='mini')drawMini247();
 else if(state==='wardrobe')wardrobeView244();
