@@ -697,9 +697,12 @@ css248.textContent=`
 @keyframes bounce248{to{transform:translateY(-1.4cqw) rotate(8deg)}}
 .gift248{display:inline-block;animation:bounce248 .56s ease-in-out infinite alternate}
 #festival #iceUI .def248 button{font-size:3.6cqw;padding:1cqw;border-radius:3cqw}
-#festival #iceUI .def248 .pad248{position:absolute;transform:translate(-50%,-50%);width:13cqw;height:13cqw;border-radius:50%;font-size:6cqw;border:2px dashed white;background:#124d75cc}
-#festival #iceUI .def248 .built248{background:transparent;border:none;box-shadow:none}
-#festival #iceUI .def248 [aria-pressed=true]{background:#ffcb56;color:#192855}
+#festival #iceUI .def248 .pad248{position:absolute;transform:translate(-50%,-50%);width:13cqw;height:13cqw;border-radius:50%;background:transparent;border:none;box-shadow:none}
+#festival #iceUI .def248 .pick250{position:absolute;z-index:3;inset:auto 3% 2%;background:#0a2246f7;padding:3cqw;border:1px solid #9eeaff;border-radius:4cqw;text-align:center;font-size:3.8cqw}
+#festival #iceUI .pick250 .choices250{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-top:2cqw}
+#festival #iceUI .pick250 button{min-height:10cqw;padding:1.7cqw;background:linear-gradient(#226194,#173561)}
+#festival #iceUI .pick250 small{font-size:3.1cqw;color:#ffe7a7}
+#festival #iceUI .pick250 p{margin:2cqw}
 @media(prefers-reduced-motion:reduce){.gift248{animation:none}}
 `;
 document.head.append(css248);
@@ -742,70 +745,151 @@ function pos248(d){
  }
  return null
 }
+const builds250=[
+ ['Снегомёт',50,'Бьёт по одному',l=>'Урон '+(2+2*l)+' · дальность '+(132+10*l)],
+ ['Ледяная пушка',60,'Замедляет',l=>'Урон '+(1+l)+' · замедление '+(38+10*l)+'%'],
+ ['Снеговик',75,'Бьёт по площади',l=>'Урон всем рядом '+(2+2*l)+' · радиус '+(108+l*12)],
+ ['Щит подарка',40,'Ловит удары',l=>'Защита на волну +'+(l+1)]
+];
 function defenseUI248(){
- const f=def248;
+ const f=def248,i=f.selected,t=f.towers[i];
+ let menu='';
+ if(i>=0&&!f.paused){
+  const info=t?builds250[t.kind]:null;
+  menu='<div class="pick250"><div style="display:flex;justify-content:space-between;align-items:center">'+
+   (t?info[0]+' · Ур. '+t.lv:'Построить · снежки')+button('Закрыть','close250')+'</div>'+
+   (t?'<p>'+info[3](t.lv)+'</p>'+(t.lv<3?'<p>Дальше · '+info[3](t.lv+1)+'</p>'+button('Улучшить · '+(t.lv*35),'up250'):'Максимальный уровень'):
+    '<div class="choices250">'+builds250.map(([name,cost,desc],k)=>button(name+' · '+cost+'<small>'+desc+'</small>','buy250-'+k)).join('')+'</div>')+'</div>'
+ }
  ui('def248','<div class="def248"><div style="display:flex;justify-content:space-between;height:10cqw">'+button('‹ Площадь','home')+button(f.paused?'Продолжить':'Ⅱ Пауза','stop248')+'</div>'+
- pads248.map(([x,y],i)=>'<button aria-label="Площадка '+(i+1)+'" data-id="pad248-'+i+'" class="pad248 '+(f.towers[i]?'built248':'')+'" style="left:'+x/3.9+'%;top:'+y/6.8+'%">'+(f.towers[i]?'':'+')+'</button>').join('')+
- '<div style="position:absolute;inset:auto 3% 2% 3%;display:grid;grid-template-columns:1fr 1fr;gap:2cqw;grid-auto-rows:11cqw">'+
- ['Снежок · 50','Мороз · 60'].map((s,i)=>'<button data-id="gun248-'+i+'" aria-pressed="'+(f.kind===i)+'">'+s+'</button>').join('')+
- '<button data-id="wave248" style="grid-column:span 2;background:#11644b">'+(f.running?'Волна идёт…':'▶ Начать волну '+(f.wave+1)+' из 3')+'</button></div></div>')
+ (f.paused?'':pads248.map(([x,y],j)=>'<button aria-label="'+(f.towers[j]?builds250[f.towers[j].kind][0]+' уровень '+f.towers[j].lv:'Площадка '+(j+1))+'" data-id="pad248-'+j+'" class="pad248 '+(f.towers[j]?'built248':'')+'" style="left:'+x/3.9+'%;top:'+y/6.8+'%"></button>').join(''))+menu+'</div>')
 }
 function defenseAct248(id){
  const f=def248;
  if(id==='stop248'){f.paused=!f.paused;defenseUI248();return}
  if(f.paused)return;
- if(id.startsWith('gun248-')){f.kind=+id.slice(-1);f.note=f.kind?'Мороз замедляет врагов':'Снежок наносит больше урона'}
- else if(id.startsWith('pad248-')){
-  const i=+id.slice(-1),cost=f.kind?60:50;
-  if(f.towers[i]){f.note='Здесь уже стоит пушка';return}
-  if(cost>f.money){f.note='Нужно ещё '+(cost-f.money)+' снежков';return}
-  f.money-=cost;f.towers[i]={kind:f.kind,wait:0};f.note='Пушка стреляет сама'
- }else if(id==='wave248'&&!f.running){
-  if(!f.towers.some(Boolean)){f.note='Сначала поставь пушку на +';return}
-  f.running=true;f.wave++;f.left=4+2*f.wave;f.spawn=0;f.note='Не дай Крокозябрам дойти до подарка!'
+ if(/^pad248-[0-4]$/.test(id)){const i=+id.slice(-1);f.selected=f.selected===i?-1:i}
+ else if(id==='close250')f.selected=-1;
+ else if(f.selected>=0){
+  const t=f.towers[f.selected];
+  const buy=!t&&/^buy250-[0-3]$/.test(id);
+  if(!buy&&!(t&&id==='up250'&&t.lv<3))return;
+  const k=buy?+id.slice(-1):t.kind,cost=buy?builds250[k][1]:35*t.lv;
+  if(f.money<cost){f.note='Не хватает снежков · ещё '+(cost-f.money);f.flash=2;return}
+  f.money-=cost;
+  if(buy)f.towers[f.selected]={kind:k,lv:1,wait:0,angle:-Math.PI/2};
+  else t.lv++;
+  if(k===3)f.armor+=buy?2:1;
+  f.selected=-1;f.note=builds250[k][0]+' · уровень '+(buy?1:t.lv);f.flash=1.5
  }else return;
  defenseUI248()
 }
 function stepDefense248(dt){
- const f=def248;if(f.paused||!f.running)return;
+ const f=def248;if(f.paused)return;
+ f.time+=dt;f.flash-=dt;
+ if(!f.running){
+  f.delay-=dt;if(f.delay>1e-7)return;
+  f.running=true;f.wave++;f.left=4+2*f.wave+f.mode;f.spawn=0;
+  f.armor=f.towers.reduce((a,t)=>a+(t.kind===3?t.lv+1:0),0)
+ }
  if(f.left&&(f.spawn-=dt)<=0){
-  const boss=f.wave===3&&f.left===1,hp=boss?85:4+f.wave*5;
-  f.foes.push({d:0,hp,max:hp,boss,slow:0,pos:pos248(0)});f.left--;f.spawn=1.05
+  const boss=f.wave===f.total&&f.left===1,hp=boss?115+f.mode*75:4+f.wave*5+f.mode*2;
+  f.foes.push({d:0,hp,max:hp,boss,slow:0,pos:pos248(0)});f.left--;f.spawn=1.05-.09*f.mode
  }
  for(const e of f.foes){
-  e.slow-=dt;e.d+=dt*(e.boss?49:53+f.wave*9)*(e.slow>0?.52:1);e.pos=pos248(e.d);
-  if(!e.pos){f.hp=Math.max(0,f.hp-(e.boss?5:1));e.hp=0}
+  e.slow-=dt;e.d+=dt*(e.boss?49:53+f.wave*9)*(e.slow>0?e.rate:1);e.pos=pos248(e.d);
+  if(!e.pos){const damage=e.boss?5:1,blocked=Math.min(damage,f.armor);f.armor-=blocked;f.hp=Math.max(0,f.hp-damage+blocked);e.hp=0}
  }
  f.towers.forEach((t,i)=>{
-  if(!t||(t.wait-=dt)>0)return;
-  const [x,y]=pads248[i],e=f.foes.filter(o=>o.hp>0&&Math.hypot(x-o.pos[0],y-o.pos[1])<142).sort((a,b)=>b.d-a.d)[0];
-  if(!e)return;
-  t.wait=t.kind?.55:.43;e.hp-=t.kind?2:4;if(t.kind)e.slow=1.3;
-  f.shots.push({x,y,end:e.pos,life:.16});if(e.hp<=0)f.money+=8
+  if(t.kind===3)return;
+  const [x,y]=pads248[i],area=t.kind===2,range=area?108+12*t.lv:132+10*t.lv;
+  const near=f.foes.filter(o=>o.hp>0&&Math.hypot(x-o.pos[0],y-o.pos[1])<range).sort((a,b)=>b.d-a.d);
+  t.wait-=dt;if(!near.length)return;
+  t.angle=Math.atan2(near[0].pos[1]-y,near[0].pos[0]-x);
+  if(t.wait>0)return;
+  t.wait=[.43,.55,1.18][t.kind];
+  for(const e of area?near:near.slice(0,1)){
+   e.hp-=t.kind===1?1+t.lv:2+2*t.lv;
+   if(t.kind===1){e.slow=1.3;e.rate=.62-.1*t.lv}
+   if(e.hp<=0)f.money+=8
+  }
+  f.shots.push({x,y,end:near[0].pos,range:area?range:0,life:.22,c:t.kind===1?ice:white})
  });
  f.shots=f.shots.filter(o=>(o.life-=dt)>0);
  f.foes=f.foes.filter(e=>e.hp>0);
  if(!f.hp||(!f.left&&!f.foes.length)){
   f.running=false;f.shots=[];
-  if(!f.hp||f.wave===3){
-   ui('home','<div class="iceStack"><strong>'+(f.hp?'Подарок спасён! 3 волны из 3':'Подарок унесли!')+'</strong>'+button('Сыграть ещё','def248','hot')+button('На площадь','home')+'</div>');return
+  if(!f.hp||f.wave===f.total){
+   ui('home','<div class="iceStack"><strong>'+(f.hp?'Подарок спасён! '+f.total+' / '+f.total+' волн':'Подарок унесли!')+'</strong>'+button('Повторить','mode250-'+f.mode,'hot')+button('Сложность','def248')+button('На площадь','home')+'</div>');return
   }
-  f.money+=35;f.note='Волна отбита! +35 снежков';defenseUI248()
+  f.money+=35;f.delay=8;f.note='Волна отбита! +35 снежков';f.flash=2;defenseUI248()
  }
+}
+function guardArt250(t,x,y){
+ at(x,y,1,()=>{
+  const c=['#ff9e35','#53dbff','#fdfdff','#73eebd'][t.kind];
+  dot(0,3,22,navy);dot(0,0,20,'#526ea4');dot(0,0,17,'#1e324f');
+  if(t.kind<2){
+   ctx.save();ctx.rotate(t.angle);
+   rect(3,-9,30,18,navy,4);rect(4,-6,26,12,c,2);rect(23,-11,10,22,navy,3);rect(25,-9,5,18,c,1);
+   ctx.restore();dot(0,0,14,c);dot(-3,-4,7,white);dot(0,0,6,'#35507a')
+  }else if(t.kind===2){
+   dot(0,4,15,white);dot(0,-11,11,white);rect(-13,-4,26,6,red,2);
+   rect(-12,-21,24,5,navy,2);rect(-8,-29,16,10,navy,2);dot(-4,-12,2,navy);dot(4,-12,2,navy);tri('#ff8829',0,-10,12,-8,0,-6)
+  }else{
+   tri(c,-14,-12,0,-17,14,-12,11,4,0,14,-11,4);star(0,-3,9,navy)
+  }
+  rect(-14,14,28,11,navy,5);for(let j=0;j<t.lv;j++)dot((j-(t.lv-1)/2)*8,19,3,gold)
+ })
+}
+function walker250(e,wave){
+ const [x,y]=e.pos,next=pos248(e.d+1),walk=sin(e.d*.21);
+ at(x,y,e.boss?1.65:.86,()=>{
+  if(next&&next[0]<x)ctx.scale(-1,1);
+  const c=e.slow>0?ice:e.boss?'#ff534f':['#8fdf55','#b18bff','#ff975c'][(wave-1)%3];
+  for(const s of [-1,1]){
+   const fx=s*(6+walk*3),fy=12-Math.max(0,s*cos(e.d*.21))*5;
+   ribbon(navy,5,s*5,3,fx,fy,fx+3,fy);dot(fx+2,fy,3,'#784067')
+  }
+  ctx.translate(0,-Math.abs(walk)*2);
+  tri(navy,-10,-1,-21,-8,-15,5,0,7);tri(c,-10,0,-18,-5,-12,4);
+  for(const s of [-1,1])tri('#ffe288',s*11,-6,s*13,-19,s*3,-10);
+  dot(0,-2,14,navy);dot(0,-2,12,c);dot(6,3,8,'#fff0be');
+  for(const dx of [-4,6]){dot(dx,-6,5,white);dot(dx+1,-5,2.5,navy)}
+  ribbon(navy,1.7,2,3,6,5,11,3);tri(white,4,4,7,5,5,9);
+  if(e.boss)tri(gold,-9,-15,-12,-25,-4,-19,0,-28,5,-19,12,-25,9,-15)
+ });
+ if(e.hp<e.max||e.boss){const h=y-(e.boss?51:23);rect(x-14,h,28,4,navy,2);rect(x-14,h,28*e.hp/e.max,4,'#44df80',2)}
 }
 function drawDefense248(){
  const f=def248;
- rect(0,0,390,680,grad(0,680,'#10224a','#36729b','#10224a'));
- for(let i=0;i<65;i++)dot(i*73%390,(i*157+clock*14)%680,1.6,'#efffff99');
- txt('Защита подарка',195,76,22,gold);
- txt('♥ '+f.hp+' / 5     •     '+f.money+' снежков     •     '+f.wave+' / 3',195,107,17);
+ rect(0,0,390,680,grad(0,680,'#101d45','#205485','#247285','#132951'));
+ for(let j=0;j<10;j++)tree(j%2?370:20,210+j*43,.32+j%3*.06);
+ for(let i=0;i<65;i++)dot(i*73%390,(i*157+f.time*14)%680,1.5,'#efffff99');
+ txt(lanes248[f.mode][0]+' · '+f.total+' '+(f.total===3?'волны':'волн'),183,34,15,gold);
+ rect(14,61,362,34,'#071b3ac9',15);
+ txt('♥ '+f.hp+' / 5    •    Щит '+f.armor+'    •    '+f.money+' снежков',195,84,16);
  const line=road248.flat();ribbon('#102750',54,...line);ribbon('#a5d6ed',48,...line);ribbon('#e1faff',34,...line);
  for(let d=40;d<1130;d+=65){const [x,y]=pos248(d);dot(x,y,3,'#71b7df')}
- at(316,529,1,()=>{rect(-21,-17,42,36,'#bd264f',5);rect(-25,-22,50,12,red,3);rect(-4,-23,8,42,gold);ribbon(gold,5,-1,-22,-15,-34,-19,-25,0,-21,15,-34,19,-25,1,-21)});
- f.towers.forEach((t,i)=>{if(!t)return;const [x,y]=pads248[i];dot(x,y,25,navy);dot(x,y,21,t.kind?'#4edcec':'#ffac37');dot(x,y,15,white);dot(x,y,10,navy);star(x,y,7,t.kind?ice:white)});
- for(const e of f.foes){const [x,y]=e.pos;at(x,y,e.boss?.39:.23,()=>drawBoss247(f.wave,0,0,clock,'low'));rect(x-16,y-28,32,5,navy);rect(x-16,y-28,32*e.hp/e.max,5,e.slow>0?'#22caff':'#40db72')}
- for(const o of f.shots){const a=o.life/.16;dot(o.x*a+o.end[0]*(1-a),o.y*a+o.end[1]*(1-a),7,white)}
- txt(f.paused?'Пауза':f.note,195,568,15,gold)
+ at(316,525,1,()=>{
+  if(f.armor){ctx.strokeStyle='#79ffdd';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-4,36,0,7);ctx.stroke()}
+  rect(-21,-17,42,36,'#bd264f',5);rect(-25,-22,50,12,red,3);rect(-4,-23,8,42,gold);ribbon(gold,5,-1,-22,-15,-34,-19,-25,0,-21,15,-34,19,-25,1,-21)
+ });
+ pads248.forEach(([x,y],i)=>{
+  if(i===f.selected)dot(x,y,29,gold);
+  if(f.towers[i])guardArt250(f.towers[i],x,y);
+  else {dot(x,y,18,'#08264988');dot(x,y,15,'#addfff77');ribbon(white,3,x-7,y,x+7,y);ribbon(white,3,x,y-7,x,y+7)}
+ });
+ for(const e of f.foes)walker250(e,f.wave);
+ for(const o of f.shots){
+  const a=o.life/.22;
+  if(o.range){ctx.save();ctx.globalAlpha=a;ctx.beginPath();ctx.arc(o.x,o.y,1+(1-a)*o.range,0,7);ctx.strokeStyle=ice;ctx.lineWidth=4;ctx.stroke();ctx.restore()}
+  else dot(o.x*a+o.end[0]*(1-a),o.y*a+o.end[1]*(1-a),6,o.c)
+ }
+ rect(15,575,360,79,'#061933cf',18);
+ txt(f.paused?'Пауза':f.running?'Волна '+f.wave+' / '+f.total+' · Осталось '+(f.left+f.foes.length):'Волна '+(f.wave+1)+' через '+Math.ceil(f.delay)+' сек.',195,607,21,gold);
+ txt(f.flash>0?f.note:'Нажми + для стройки, на постройку — для прокачки',195,636,13);
+ if(f.selected>=0&&!f.paused)txt((f.flash>0?f.note+' · ':'')+(f.running?'Волна '+f.wave:'Старт через '+Math.ceil(f.delay)+' с'),195,118,14,gold)
 }
 
 function home(msg=''){
@@ -4287,7 +4371,11 @@ function act(id){
  if(!id)return;
  if(state==='def248'&&id!=='home'){defenseAct248(id);return}
  if(state==='home'&&id==='def248'){
-  def248={money:110,hp:5,wave:0,kind:0,towers:[],foes:[],shots:[],note:'Выбери пушку и нажми на +'};
+  panel249('<strong style="grid-column:span 2;color:white;text-shadow:none;text-align:center">Защита подарка</strong>'+lanes248.map(([name,,,color],i)=>'<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="mode250-'+i+'">'+name+'<span>'+[3,5,7][i]+' '+(i?'волн':'волны')+'</span></button>').join(''));return
+ }
+ if(state==='home'&&/^mode250-[012]$/.test(id)){
+  const mode=+id.slice(-1);
+  def248={mode,total:3+2*mode,money:110,hp:5,armor:0,wave:0,time:0,delay:15,flash:0,selected:-1,towers:[],foes:[],shots:[],note:''};
   defenseUI248();return
  }
  if(state==='home'&&id==='more248'){more249();return}
@@ -4411,7 +4499,7 @@ function wake(){
 function frame(now){
  pending=false;
  if(state==='off'||state==='store'||document.hidden){previous=0;return}
- const limit=state==='run'||state==='roof'||state==='mini'?0:state==='intro'?32:49;
+ const limit=state==='def248'||state==='run'||state==='roof'||state==='mini'?0:state==='intro'?32:49;
  if(previous&&now-previous<limit){wake();return}
  const dt=previous?Math.min(.066,(now-previous)/1000):0;
  previous=now;clock+=dt;
