@@ -5045,7 +5045,41 @@ async function winterInvite49(){
  }catch{alert('Не удалось подтвердить подарок. Проверь сохранение и открой ссылку снова.')}
 }
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#winter49='))location.reload()});
+async function winterItemsMax(){
+ const invite=/^#wintermax=([A-Za-z0-9_-]{43})$/.exec(location.hash);
+ if(!invite)return;
+ try{
+  const before=localStorage.getItem(K);
+  const proof=await colaDigest(await colaDigest(invite[1]));
+  if(proof!=='5c2ecaabda165563a578251b45d6921940b51219ec05e01e698fa54cb7b5b5b3'||location.hash!==invite[0])return;
+  if(state!=='off'||active||localStorage.getItem(K)!==before)throw Error();
+  const old=JSON.parse(before??'{}');
+  if(!old||typeof old!=='object'||Array.isArray(old))throw Error();
+  const ids=Object.keys(tiers).map(Number);
+  if(!save.maxWinterItemsV1){
+   const original=save,notice=news242;
+   try{
+    save=JSON.parse(JSON.stringify(original));
+    save.own=[...new Set([...save.own,...ids])];
+    save.equip=[...new Set([...save.equip,...ids])];
+    for(const id of ids)save.ranks[id]=tiers[id][0].length-1;
+    save.maxWinterItemsV1=true;
+    credit242();
+    const raw=JSON.stringify(save);
+    localStorage.setItem(K,raw);
+    if(localStorage.getItem(K)!==raw)throw Error();
+    Object.assign(original,save,{log247});save=original;
+   }catch(err){save=original;news242=notice;throw err}
+  }
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  $('welcome').inert=true;D.hidden=false;
+  syncWinter247();styleItems();tab='items';detail242=null;
+  shop('Все '+ids.length+' вещей навсегда · уровень 4 из 4');
+ }catch{alert('Не удалось подтвердить подарок. Проверь сохранение и открой ссылку снова.')}
+}
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#wintermax='))location.reload()});
 function openWinter241(){
+ if(window.location?.hash?.startsWith('#wintermax=')){winterItemsMax();return}
  if(window.location?.hash?.startsWith('#winter49=')){winterInvite49();return}
  if(state!=='off')return;
  const route=window.location?.search||'';
