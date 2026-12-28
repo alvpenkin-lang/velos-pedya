@@ -727,7 +727,14 @@ const waves256=[5,10,15,30,50,60,70,80];
 const boxes256=['Мастерская','Полярный','Галактика'],costs256=[1000,3500,7500];
 const base256=k=>k>=28?[6,8,9][k-28]:k<10?k:[1,2,4,5,6,7,8,9,0][(k-10)%9];
 const factor256=k=>k>=28?1:k<10?1:k<19?1.35:1.75;
-const pool256=()=>odds253.map(([k,p],i)=>[box256?10+9*(box256-1)+i:k,i===0?p-10:p]).concat([[28+box256,10]]);
+function boxPool260(box){
+ const rows=odds253.map(([k,p],i)=>[box?10+9*(box-1)+i:k,i===0?p-(box?10:15):p]);
+ rows.push([28+box,10]);
+ if(box===0)rows.push([0,5]);
+ return rows
+}
+const pool256=()=>boxPool260(box256);
+const sourceBox260=k=>boxes256.find((_,box)=>boxPool260(box).some(([id])=>id===k));
 const key256=()=>['boxes','polar','galaxy'][box256];
 function face256(i){
  if(i<4)return '';
@@ -1140,13 +1147,13 @@ function menu253(page='lobby',note=''){
  if(page==='expert')html=expertPage254(b);else if(page==='quests'){
   html='<div class="relic253">Золотая пушка · '+all256(b).filter(([,v,n])=>v>=n).length+' / 55<p>За все задания — пушка навсегда в основной игре. Цена в магазине 600 000 000 очков. За каждое новое задание +1 000 🪙.</p></div>'+relic+'<p>Засчитываются победы. Знак + означает эту сложность или выше.</p>'+all256(b).map(([name,v,n],i)=>([0,7,19,31,43].includes(i)?'<h3>'+['Ядро героев','Разведка','Оборона','Спецотряд','Последний рубеж'][[0,7,19,31,43].indexOf(i)]+'</h3>':'')+'<div class="row253"><span>'+(i+1)+'. '+name+'</span><b>'+(v>=n?'✓ ':'')+Math.min(v,n)+' / '+n+'</b></div>').join('')
  }else if(page==='bag'){
-  html='<div class="slots253">'+Array.from({length:5},(_,i)=>b.team[i]===undefined?'<span>+</span>':icon252(b.team[i])).join('')+'</div><p>Бластер всегда в отряде. Каждый вид можно ставить несколько раз.</p>'+
-  builds250.map(([name,cost,desc],k)=>'<div class="row253"><div>'+unit(k)+'<small>'+desc+' · '+cost+' монет</small></div>'+(k===0?'Стартовый':!b.owned.includes(k)?'Закрыт':btn(b.team.includes(k)?'Убрать':'Взять','team'+k))+'</div>').join('')+(b.relic?relic:'')
+  html='<div class="slots253">'+Array.from({length:5},(_,i)=>b.team[i]===undefined?'<span>+</span>':icon252(b.team[i])).join('')+'</div><p>Бластер даётся бесплатно. Его повтор из «Мастерской» даёт осколок. Каждый вид можно ставить несколько раз.</p>'+
+  builds250.map(([name,cost,desc],k)=>'<div class="row253"><div>'+unit(k)+'<small>Ящик «'+sourceBox260(k)+'»</small><small>'+desc+' · '+cost+' монет</small></div>'+(k===0?'Стартовый':!b.owned.includes(k)?'Закрыт':btn(b.team.includes(k)?'Убрать':'Взять','team'+k))+'</div>').join('')+(b.relic?relic:'')
  }else{
   const count=b[key256()]||0;
   html='<div class="relic253">🪙 '+num(b.coins||0)+' Велос-монет · ◆ '+b.shards+'<p>'+boxes256.map((name,i)=>btn((i===box256?'✓ ':'')+name,'box'+i)).join(' ')+'</p><p>'+boxes256[box256]+' · в запасе '+count+'</p>'+btn('Купить · 🪙 '+num(costs256[box256]),'crate')+(box256?'':' '+btn('Ящик за ◆ 4','swap'))+'</div>'+
    (count?button('🎁 Открыть ящик','s253-roll','roll253'):'')+
-   '<p>В каждом ящике один случайный защитник. За повтор получишь осколок. Шансы выпадения</p>'+
+   '<p>В ящике «'+boxes256[box256]+'» один из '+pool256().length+' защитников. В других ящиках они не выпадают. За повтор получишь осколок.</p>'+
    pool256().map(([k,p])=>'<div class="row253">'+unit(k)+'<b>'+num(p)+'%</b>'+(b.owned.includes(k)?'✓':'')+'</div>').join('')+btn('В инвентарь','bag')
  }
  if(page==='quests'||page==='expert')html=legendCard258(b)+html;
