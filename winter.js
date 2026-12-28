@@ -3,6 +3,35 @@ const C=$('winter23'),D=$('festival'),U=$('iceUI'),K='vp-winter-23';
 let ctx=C.getContext('2d',{alpha:false}),state='off',time=0,last=0,clock=0,audio,bus,R,skin=false;
 let save={ranks:{},stock:{},cash:0,stage:1,own:[],equip:[],day:'',pack:false,wear:false,seen:false};
 try{Object.assign(save,JSON.parse(localStorage.getItem(K)))}catch{}
+const timedIds=[0,1,2,5,6,8],timed=i=>timedIds.includes(i);
+save.seconds259??={};
+const remaining=i=>save.seconds259[i]??120;
+const expired=i=>timed(i)&&remaining(i)<=0;
+const duration=i=>!timed(i)?'Навсегда':expired(i)?'Срок истёк':Math.ceil(remaining(i))+' с игры';
+let dirty259=0;
+function flush259(){if(!dirty259)return;try{localStorage.setItem(K,JSON.stringify(save));dirty259=0}catch{}}
+window.addEventListener('pagehide',flush259);
+document.addEventListener('visibilitychange',flush259);
+function tick259(a,dt){
+ let changed=false;
+ for(const i of timedIds){
+  if(!a.timed259?.includes(i)||expired(i))continue;
+  changed=true;
+  save.seconds259[i]=Math.max(0,remaining(i)-dt);
+  if(remaining(i)<1e-7){
+   save.seconds259[i]=0;save.equip=save.equip.filter(k=>k!==i);
+   if(i===1)a.shield=Math.max(0,a.shield-(a.snow259||0));
+   if(i===2)a.fly=0;if(i===0)a.fast=0;if(i===6)a.twice=0;
+   dirty259=10
+  }
+ }
+ if(changed&&(dirty259+=dt)>=1)flush259()
+}
+function init259(a,list){
+ a.timed259=save.equip.filter(i=>timed(i)&&list.includes(i));
+ a.snow259=a.timed259.includes(1)?power(1):0
+}
+function absorb259(a){if(a.snow259>0)a.snow259--;a.shield--}
 save.log240??={flakes:0,rises:0,packs:0,wins:Array.from({length:Math.max(0,save.stage-1)},(_,i)=>i+1)};
 // Both the balance and the paid achievement IDs live in the same saved record.
 const collectionPrize242=10000000;
@@ -696,9 +725,9 @@ const modes255=[['Лёгкая','#087358'],['Средняя','#995006'],['Сло
 let tier255=0,box256=0;const cache256=new Map();
 const waves256=[5,10,15,30,50,60,70,80];
 const boxes256=['Мастерская','Полярный','Галактика'],costs256=[1000,3500,7500];
-const base256=k=>k<10?k:[1,2,4,5,6,7,8,9,0][(k-10)%9];
-const factor256=k=>k<10?1:k<19?1.35:1.75;
-const pool256=()=>odds253.map(([k,p],i)=>[box256?10+9*(box256-1)+i:k,p]);
+const base256=k=>k>=28?[6,8,9][k-28]:k<10?k:[1,2,4,5,6,7,8,9,0][(k-10)%9];
+const factor256=k=>k>=28?1:k<10?1:k<19?1.35:1.75;
+const pool256=()=>odds253.map(([k,p],i)=>[box256?10+9*(box256-1)+i:k,i===0?p-10:p]).concat([[28+box256,10]]);
 const key256=()=>['boxes','polar','galaxy'][box256];
 function face256(i){
  if(i<4)return '';
@@ -1181,7 +1210,7 @@ function drawBase251(){
 }
 const upgrade254=lv=>lv===1?75:150;
 function sell251(t){return Math.floor((builds250[t.kind][1]+(t.lv>1?upgrade254(1):0)+(t.lv>2?upgrade254(2):0))*.6)}
-function range251(t){return area255(t.kind)?108+12*t.lv:base256(t.kind)===9?155+15*t.lv:132+10*t.lv}
+function range251(t){if(t.kind===0)return 110+t.lv*10;return area255(t.kind)?108+12*t.lv:base256(t.kind)===9?155+15*t.lv:132+10*t.lv}
 let road248=[[-20,151],[302,151],[302,291],[85,291],[85,443],[316,443],[316,531]];
 let pads248=[[111,219],[232,222],[158,367],[275,368],[211,511]];
 function pos248(d){
@@ -1208,6 +1237,14 @@ const builds250=[
  ranks253[k]=ranks253[rank];colors253[k]=colors253[rank];
  builds250.push([name,price+10*Math.floor(j/9),desc+' · +'+(j<9?35:75)+'%',l=>stats(l).replace(/\d+/,n=>Math.ceil(n*factor256(k)))])
 });
+builds250.push(
+ ['Разведчик',85,'Две цели · разгон при стрельбе',l=>'Урон '+(4+3*l)+' · до 5 залпов/с'],
+ ['Ледокол',120,'Замедляет группу',l=>'Урон '+(3+3*l)+' · по замедленным ×2'],
+ ['Зенит',145,'Каждый третий луч усилен',l=>'Урон '+(9+4*l)+' · боссам ×2 · каждый 3-й ×2']
+);colors253.push('#51ffe1','#81baff','#ffcf66');ranks253.push('Элитный','Полярный','Космический');
+builds250[0][3]=l=>'Урон '+[0,3,5,8][l]+' · дальность '+(110+10*l);
+builds250[1][3]=l=>'Урон '+(1+l)+' · замедление '+(20+10*l)+'%';
+builds250[2][3]=l=>'Урон по площади '+(1+2*l)+' · радиус '+(108+12*l);
 function defenseUI248(){
  const f=def248,i=f.selected,t=f.towers[i];
  let menu='';
@@ -1281,14 +1318,18 @@ function stepDefense248(dt){
    if(!best||((t.strong?o.hp-best.hp:0)||o.d-best.d)>0){second=best;best=o}
    else if(multi&&(!second||((t.strong?o.hp-second.hp:0)||o.d-second.d)>0))second=o
   }
-  t.target252=best;if(!best)return;
+  t.target252=best;if(!best){if(t.kind===28)t.volley=0;return}
   t.angle=Math.atan2(best.pos[1]-y,best.pos[0]-x);
   if(t.wait>0)return;
   if(!area){near.push(best);if(multi&&second)near.push(second)}
-  const kind=base256(t.kind);t.wait=[.43,.55,1.18,0,.25,.8,.38,.93,.65,.31][kind];
+  const kind=base256(t.kind);t.volley=(t.volley||0)+1;t.wait=[.43,.55,1.18,0,.25,.8,.38,.93,.65,.31][kind];
+   if(t.kind===0)t.wait=[0,.68,.58,.49][t.lv];
+   if(t.kind===1)t.wait=.78;
+   if(t.kind===2)t.wait=1.5;
+   if(t.kind===28)t.wait=Math.max(.2,.4-.04*t.volley);
   for(const e of near){
-   e.hp-=Math.ceil(factor256(t.kind)*(kind===9?(9+4*t.lv)*(e.boss?2:1):kind===8?3+3*t.lv:kind===7?9+6*t.lv:kind===6?4+3*t.lv:kind===5?5+3*t.lv:kind===4?3+2*t.lv:kind===1?1+t.lv:2+2*t.lv));
-   if(kind===1||kind===8){e.slow=1.3;e.rate=(kind===1?.62:.65)-.1*t.lv}
+   e.hp-=t.kind===0?[0,3,5,8][t.lv]:t.kind===2?1+2*t.lv:Math.ceil(factor256(t.kind)*((t.kind===29&&e.slow>0)||(t.kind===30&&t.volley%3===0)?2:1)*(kind===9?(9+4*t.lv)*(e.boss?2:1):kind===8?3+3*t.lv:kind===7?9+6*t.lv:kind===6?4+3*t.lv:kind===5?5+3*t.lv:kind===4?3+2*t.lv:kind===1?1+t.lv:2+2*t.lv));
+   if(kind===1||kind===8){e.slow=1.3;e.rate=(t.kind===1?.8:kind===1?.62:.65)-.1*t.lv}
    if(!area)f.shots.push({x,y,end:e.pos,range:0,life:.22,c:colors253[t.kind],ray:kind===9})
    if(e.hp<=0){f.money+=8;if(e.boss)f.bossKill=true}
   }
@@ -2039,7 +2080,7 @@ function medals240(){
  ['Снова в строю','Встань после падения',log.rises,1],
  ['Мастерская','Улучши любой предмет',items.filter(i=>rank(i)>0).length,1],
  ['На максимуме','Улучши три предмета до уровня 4',items.filter(i=>rank(i)===3).length,3],
- ['Коллекционер','Собери все постоянные предметы',items.filter(i=>save.own.includes(+i)).length,items.length],
+ ['Коллекционер','Собери все предметы с прокачкой',items.filter(i=>save.own.includes(+i)).length,items.length],
  ['Под ёлкой','Купи любой зимний пак',log.packs+Number(save.pack),1],
  ...Array.from({length:11},(_,j)=>[j===10?'Секрет гор':'Вершина №'+(j+1),j===10?'Победи секретного босса':'Победи новогоднюю Крокозябру №'+(j+1),Number(log.wins.includes(j+1)),1])
  ]
@@ -2367,12 +2408,12 @@ window.snow23={
  reset(){
  gear=null;if(save.transfer===false)return;
  const list=loadout(true);
- gear={list,sec:0,shield:shieldStart(list),shot:0,frozen:0};
+ gear={list,sec:0,shield:shieldStart(list),shot:0,frozen:0};init259(gear,list);
  },
- on(i){return !practiceMode&&gear?.list.includes(i)&&['run','fight'].includes(mode)},
+ on(i){return !practiceMode&&!expired(i)&&gear?.list.includes(i)&& (i!==8||gear.sec<power(8))&&['run','fight'].includes(mode)},
  tick(dt){
  if(!gear||practiceMode||!['run','fight'].includes(mode))return;
- let a=gear;if(this.on(1004)&&a.shield<power(1004)&&Math.floor(a.sec/5)<Math.floor((a.sec+dt)/5))a.shield++;a.sec+=dt;a.frozen-=dt;
+ let a=gear;tick259(a,dt);if(this.on(1004)&&a.shield<power(1004)&&Math.floor(a.sec/5)<Math.floor((a.sec+dt)/5))a.shield++;a.sec+=dt;a.frozen-=dt;
  if(this.on(2)&&a.sec<power(2)&&mode==='run'){
   // Suspend sled lift on the approach to a low gate. Normal gravity brings
   // Pedya down in time to hold Prone, and flight resumes only after clearance.
@@ -2381,9 +2422,9 @@ window.snow23={
   if(!landing){P.y=V.y=141;P.v=V.v=0;P.ground=V.ground=false}
  }
  },
- jumps(){return power(8)-1},fast(){return this.on(0)&&gear.sec<power(0)},
- shield(){if((!this.on(1)&&!this.on(7)&&!this.on(1000)&&!this.on(1004))||!gear.shield)return false;gear.shield--;return true},
- hit(){if(!this.on(1002)&&!this.on(5))return;gear.shot++;if(this.on(1002)&&gear.shot%5===0)gear.frozen=2;else if(this.on(5)&&gear.shot%power(5)===0)gear.frozen=Math.max(.75,gear.frozen)},
+ jumps(){return 1},fast(){return this.on(0)&&gear.sec<power(0)},
+ shield(){if((!this.on(1)&&!this.on(7)&&!this.on(1000)&&!this.on(1004))||!gear.shield)return false;absorb259(gear);return true},
+ hit(){if(!this.on(1002)&&!this.on(5))return;gear.shot++;if(this.on(1002)&&gear.shot%5===0)gear.frozen=2;else if(this.on(5)&&gear.shot%power(5)===0)gear.frozen=Math.max(.3,gear.frozen)},
  frozen(){return (this.on(5)||this.on(1002))&&gear.frozen>0},
  drawRider(g,h,big){
   if(!gear||practiceMode||mode!=='run'||(h!==P&&h!==V))return false;
@@ -2414,15 +2455,15 @@ window.snow23={
  }
 };
 const goods=[
-['⛸ Коньки',2000,'10 секунд ускорения'],
-['☃ Щит-снеговик',3500,'Поглощает три удара'],
-['🛷 Сани',50000,'4 секунды полёта'],
+['⛸ Коньки',2000,'3 секунды ускорения'],
+['☃ Щит-снеговик',3500,'Поглощает один удар'],
+['🛷 Сани',50000,'1 секунда полёта'],
 ['🧲 Магнит',7500,'Собирает снежинки весь забег'],
 ['🎁 Мешок',2500,'Случайный бонус в начале'],
-['🧊 Ледяная пушка',15000,'Каждый 8-й выстрел замораживает босса'],
-['🎄 Волшебная ёлка',75000,'Двойной сбор на 30 секунд'],
+['🧊 Ледяная пушка',15000,'Каждое 20-е попадание замораживает на 0,3 с'],
+['🎄 Волшебная ёлка',75000,'Сбор ×1,2 на 10 секунд'],
 ['🌌 Северное сияние',7000,'Разноцветный след'],
-['🏂 Сноуборд',24000,'Второй прыжок в воздухе'],
+['🏂 Сноуборд',24000,'Двойной прыжок первые 12 секунд'],
 ['⭐ Новогодний пак',1000000,'Все праздничные образы в обычной игре']];
 const treats=[
  ['Какао Санты',750,'+1 защита от удара.','#b35a31'],
@@ -2436,17 +2477,17 @@ const legends={
  1001:['💎 Сердце метели',1500000,'Снежинки летят к тебе и дают в 10 раз больше. Бонус ёлки тоже работает.'],
  1002:['⚡ Посох Мороза',3000000,'Заморозка на 2 секунды каждые 5 попаданий. В зимнем забеге ещё и тройной урон.']
 };
-const num=x=>x.toLocaleString('ru-RU'),today=()=>new Date().toDateString(),cash=()=>num(save.cash)+' ❄',has=i=>save.equip.includes(i),prize=n=>n>11?(n===50?2000000:n*30000):n===11?250000:n===10?1000000:500*2**(n-1);
+const num=x=>x.toLocaleString('ru-RU'),today=()=>new Date().toDateString(),cash=()=>num(save.cash)+' ❄',has=i=>!expired(i)&&save.equip.includes(i),prize=n=>n>11?(n===50?2000000:n*30000):n===11?250000:n===10?1000000:500*2**(n-1);
 const tiers={
- 0:[[10,15,20,30],'Ускорение · # с'],
- 1:[[3,5,8,12],'Защита · # ударов'],
- 2:[[4,5,6,8],'Полёт · # с'],
+ 0:[[3,4,5,6],'Ускорение · # с'],
+ 1:[[1,2,3,4],'Защита · ударов: #'],
+ 2:[[1,1.5,2,3],'Полёт · # с'],
  3:[[0,50,100,250],'Автосбор · +# ❄ за снежинку'],
  4:[[1,2,3,4],'Бонусы · #. Повторы дают щит.'],
- 5:[[8,6,4,3],'Попаданий до заморозки · #'],
- 6:[[2,3,4,5],'Сбор ×# на 30 с'],
+ 5:[[20,18,16,14],'Попаданий до заморозки на 0,3 с · #'],
+ 6:[[1.2,1.3,1.4,1.5],'Сбор ×# на 10 с'],
  7:[[0,1,2,3],'Цветной след · +# защиты'],
- 8:[[2,3,4,5],'Прыжки подряд · #'],
+ 8:[[12,16,20,24],'Двойной прыжок · # с'],
  1000:[[15,25,40,60],'Защита · # ударов'],
  1001:[[10,15,25,40],'Автосбор · снежинки ×#'],
  1002:[[3,5,8,12],'Урон в ивенте ×# и заморозка на 2 с каждые 5 попаданий'],
@@ -2462,7 +2503,7 @@ function improve(i){
  if(save.cash<cost){shop('Не хватает '+num(cost-save.cash)+' ❄');return}
  save.cash-=cost;save.ranks[i]=rank(i)+1;persist();shop('Уровень '+(rank(i)+1)+' из 4');U.scrollTop=y
 }
-const headings240=['Секунд ускорения','Защит от ударов','Секунд полёта','Бонус за снежинку','Бонусов за забег','Попаданий до заморозки','Множитель снежинок','Дополнительная защита','Прыжков подряд'];
+const headings240=['Секунд ускорения','Защит от ударов','Секунд полёта','Бонус за снежинку','Бонусов за забег','Попаданий до заморозки','Множитель снежинок','Дополнительная защита','Секунд двойного прыжка'];
 function winterArt(i){
  if(legends[i])return trophy(i);
  const shapes=[
@@ -2487,11 +2528,11 @@ function permanent240(i,name,note,cost,featured=false){
   return levelCell240(j<n,own&&j===n,effect(i,j+1)+' · '+num(fee)+' ❄',([6,1001,1002].includes(i)?'×':'')+v,pretty+' ❄')
  });
  const label=own?'Уровень '+(n+1)+' из 4':'После покупки';
- const toggle=own?'<button type="button" class="wear240" data-id="'+i+'">'+(has(i)?'✓ Надето · Снять':'Надеть')+'</button>':'';
+ const toggle=expired(i)?'<button type="button" class="wear240" data-id="renew259-'+i+'">Продлить на 120 с · '+num(cost)+' ❄</button>':own?'<button type="button" class="wear240" data-id="'+i+'">'+(has(i)?'✓ Надето · Снять':'Надеть')+'</button>':'';
  const style=featured?'armor-shop241'+(own?' owned212':''):'relic213 '+['tier0','tone2','tone0','tone1','wings214'][i%5];
  const badge=featured?'<span class="rare212">Навсегда</span>':'';
  const action=(featured?'buy-armor241 ':'')+(max?'max214':'');
- return '<article class="'+style+'">'+art240(i)+'<div>'+badge+'<h3>'+name+'</h3><p>'+(n?effect(i,n):note)+'</p>'+toggle+'</div><div class="progress214">'+levelTrack240(heading,label,cells)+'</div><footer><div><strong class="'+(featured?'armor-cost241':'')+'">'+(max?'Все улучшения куплены':num(price)+' ❄')+'</strong><small class="'+(featured?'armor-state241':'')+'">'+(max?'Максимальный уровень':price>save.cash?'Не хватает '+num(price-save.cash)+' ❄':'Останется '+num(save.cash-price)+' ❄')+'</small></div><button type="button" data-id="'+(own?'up':'take')+i+'" '+(max||price>save.cash?'disabled ':'')+'class="'+action+'">'+(max?'Максимум':own?'Улучшить':'Купить')+'</button></footer></article>'
+ return '<article class="'+style+'">'+art240(i)+'<div>'+badge+'<h3>'+name+'</h3><p>'+(n?effect(i,n):note)+' · '+duration(i)+'</p>'+toggle+'</div><div class="progress214">'+levelTrack240(heading,label,cells)+'</div><footer><div><strong class="'+(featured?'armor-cost241':'')+'">'+(max?'Все улучшения куплены':num(price)+' ❄')+'</strong><small class="'+(featured?'armor-state241':'')+'">'+(max?'Максимальный уровень':price>save.cash?'Не хватает '+num(price-save.cash)+' ❄':'Останется '+num(save.cash-price)+' ❄')+'</small></div><button type="button" data-id="'+(own?'up':'take')+i+'" '+(max||price>save.cash?'disabled ':'')+'class="'+action+'">'+(max?'Максимум':own?'Улучшить':'Купить')+'</button></footer></article>'
 }
 let offer240=null;
 function preview240(i){
@@ -2511,7 +2552,7 @@ function close240(ok){
  U.scrollTop=a.y
 }
 function loadout(regular=false){
- const list=save.equip.filter(i=>(i<9||legends[i])&&(!regular||![3,6,1001,1003].includes(i)));
+ const list=save.equip.filter(i=>!expired(i)&&(i<9||legends[i])&&(!regular||![3,6,1001,1003].includes(i)));
  if(list.includes(4)){
   const pool=(regular?[0,1,2]:[0,1,2,6]).filter(i=>!list.includes(i));
   for(let j=0;j<power(4);j++)list.push(pool.length?pool.splice(Math.floor(Math.random()*pool.length),1)[0]:1)
@@ -2535,7 +2576,7 @@ window.winterBag247=()=>{
  for(const k of Object.keys(tiers)){
   const i=+k;if(!save.own.includes(i))continue;
   const title=(legends[i]||goods[i])[0];
-  result.push({name:title.slice(title.indexOf(' ')+1),art:art240(i),note:'Навсегда · Ур. '+(rank(i)+1)+(has(i)?' · Надето':''),detail:effect(i,rank(i))})
+  result.push({name:title.slice(title.indexOf(' ')+1),art:art240(i),note:duration(i)+' · Ур. '+(rank(i)+1)+(has(i)?' · Надето':''),detail:effect(i,rank(i))})
  }
  treats.forEach(([name,,detail],i)=>{
   if(save.stock[i])result.push({name,note:'В запасе · '+num(save.stock[i]),detail,art:'<img alt="" src="'+['cocoa241','frost241','cookie241'][i]+'.svg">'})
@@ -2585,7 +2626,7 @@ function tile242(i){
  return '<button type="button" class="tile242 '+kind+' '+tone+'242'+(wear?' worn242':'')+'" data-id="detail242-'+i+'">'+
   '<span class="art242">'+art240(i)+tag+(wear?'<span class="equipped242" aria-label="Надето">✓</span>':'')+'</span>'+
   '<span class="name242">'+name+'</span>'+
-  '<span class="price242'+(cost<=save.cash?' can242':'')+'">'+(max?'Максимум':(own?'Улучшить · ':'')+num(cost)+' ❄')+'</span></button>'
+  '<span class="price242'+(cost<=save.cash?' can242':'')+'">'+(timed(i)?duration(i)+(own?'':' · '+num(cost)+' ❄'):max?'Максимум':(own?'Улучшить · ':'')+num(cost)+' ❄')+'</span></button>'
 }
 function transfer242(){
  const on=save.transfer!==false;
@@ -2594,7 +2635,7 @@ function transfer242(){
 }
 function shop(msg=''){
  if(news242)msg=[msg,rewardText242()].filter(Boolean).join(' · ');
- const tabs=[['items','Навсегда'],['treats','Товары'],['packs','Паки'],['skins','Скины']];
+ const tabs=[['items','Вещи'],['treats','Товары'],['packs','Паки'],['skins','Скины']];
  const detail=tab==='items'&&detail242!==null;
  let html='<header class="panel-top shopTop242">'+button(detail?'‹ Все вещи':'‹ Назад',detail?'all242':'home','panel-back')+'<h2>Зимний магазин</h2><span class="version241">24.7</span></header>';
  html+='<div class="shop-wallet wallet242"><span><button class="bagJump247" data-id="bag247">Рюкзак</button></span><strong>'+cash()+'</strong></div>';
@@ -2606,7 +2647,7 @@ function shop(msg=''){
   ui('store',html+transfer242());return
  }
  html+='<nav class="tabs240" aria-label="Отделы зимнего магазина">'+tabs.map(([k,title])=>'<button data-id="'+k+'" aria-pressed="'+(tab===k)+'">'+(k==='packs'?'<img src="pack3.svg" alt="" width="23" height="23">':'')+title+'</button>').join('')+'</nav>';
- html+='<p role="status" class="status241">'+(msg||(tab==='treats'?'В начале забега расходуется по одному усилению каждого вида из запаса.':tab==='items'?'Нажми на предмет, чтобы узнать, что он даёт.':tab==='packs'?'В каждом паке указан точный состав.':'Сравни оба вида. Скин меняет оформление, сам предмет покупается отдельно.'))+'</p>';
+ html+='<p role="status" class="status241">'+(msg||(tab==='treats'?'В начале забега расходуется по одному усилению каждого вида из запаса.':tab==='items'?'Вещи с таймером действуют 120 с, пока надеты в игре. Продление сохраняет уровень.':tab==='packs'?'В каждом паке указан точный состав.':'Сравни оба вида. Скин меняет оформление, сам предмет покупается отдельно.'))+'</p>';
  if(tab==='items'){
   const order=[1000,0,3,1003,1001,1,2,1004,1002,5,6,4,7,8];
   ui('store',html+'<div class="catalog242">'+order.map(tile242).join('')+'</div>'+transfer242());return
@@ -2636,7 +2677,7 @@ function order(i,n){
  if(!Number.isSafeInteger(n)||n<1||total>save.cash){shop('Не хватает снежинок');return}
  save.cash-=total;log247.treats[i]=true;save.stock[i]=(save.stock[i]||0)+n;persist();shop('Куплено ×'+n);U.scrollTop=y
 }
-function buy(i){let y=U.scrollTop;if(i>=10&&!legends[i]&&save.wear)return;
+function buy(i){if(expired(i))return;let y=U.scrollTop;if(i>=10&&!legends[i]&&save.wear)return;
 if(save.pack&&i>=10&&!legends[i]){
  save.equip=has(i)?save.equip.filter(x=>x!==i):[...save.equip,i];
  persist();styleItems();shop('Скин сохранён');U.scrollTop=y;return
@@ -3092,7 +3133,7 @@ if(!log247.expanded){
 }
 function catalogue247(){
  const rows=[
-  ['Навсегда',Object.keys(tiers).map(k=>save.own.includes(+k))],
+  ['Вещи',Object.keys(tiers).map(k=>save.own.includes(+k))],
   ['Товары',log247.treats],
   ['Паки',[...log247.packs,save.pack]],
   ['Скины',skins.map((_,i)=>save.pack||save.own.includes(i+10))]
@@ -3180,7 +3221,7 @@ function duck247(down){
 function jump247(){
  if(R.down||R.fly>R.t)return;
  duck247(false);
- if(R.j<(has(8)?power(8):1)){R.j++;R.v=550;R.onTop247=null}
+ if(R.j<((has(8)&&R.t<power(8))?2:1)){R.j++;R.v=550;R.onTop247=null}
 }
 function pickBoss247(n){
  if(n===50)return 14;
@@ -3311,7 +3352,7 @@ function collisions247(r,prev,dt,speed){
     spray(o.x,442-o.y,r.shield?ice:red);o.x=-90;r.damage247++;
     if(r.inv<=0){
      r.inv=.96;
-     if(r.guard248){r.guard248=false;r.toast='Корона защитила!';r.until=r.t+1.6}else if(r.shield)r.shield--;else if(!--r.hp){
+     if(r.guard248){r.guard248=false;r.toast='Корона защитила!';r.until=r.t+1.6}else if(r.shield)absorb259(r);else if(!--r.hp){
       if(r.training247)practiceResult247(false);
       else{persist();ui('home','<div class="iceStack"><strong>Попробуй ещё! Этап '+r.n+'</strong>'+button('Ещё раз','run','hot')+button('Назад','home')+'</div>')}
       return true
@@ -3327,7 +3368,7 @@ function collisions247(r,prev,dt,speed){
    r.y=h;r.v=0;r.j=0;r.onTop247=o;continue
   }
   if(r.y>=h-2||o.x+hw<=98)continue;
-  if(r.shield){r.shield--;spray(o.x,442-o.y,ice);o.x=-90;continue}
+  if(r.shield){absorb259(r);spray(o.x,442-o.y,ice);o.x=-90;continue}
   o.x=122+hw;r.down={t:0,up:0,rise:false,obs:o};
   r.held=r.duck247=false;r.tap=r.y=r.v=r.j=0;
   controls();return true
@@ -3814,10 +3855,10 @@ if(trainingStage){
  R.t=R.length247;R.started=true;R.snacks=[false,false,false];R.next=Infinity;startBoss247(R);controls(true);return
 }
 if(adventCrown2026()){R.hp+=5;R.crown248=R.guard248=true}
-const list=loadout();R.shield=shieldStart(list);
+const list=loadout();R.shield=shieldStart(list);init259(R,list);
 if(list.includes(0))R.fast=power(0);
 if(list.includes(2))R.fly=power(2);
-if(list.includes(6))R.twice=30;
+if(list.includes(6))R.twice=10;
 // First pickup is visible on the ready screen, in the line of travel even with a sled.
 R.list.push({x:300,y:R.fly?163:53,flake:true});
 controls()
@@ -4296,6 +4337,7 @@ if(!r.started){
  if(r.snacks[0])r.shield+=1;
  if(r.snacks.some(Boolean))persist()
 }
+if(!r.training247)tick259(r,dt);
 if(!r.training247&&has(1004)&&r.shield<power(1004)&&Math.floor(r.t/5)<Math.floor((r.t+dt)/5))r.shield++;
 if(!r.training247&&countRoof245(dt))return;
 const prevFoot247=r.y;
@@ -4333,7 +4375,7 @@ if(!r.boss&&(r.held||r.tap>0)&&r.fire<=0){
  const target=r.list.find(o=>!o.flake&&!o.rider&&o.x>103&&o.x<212);
  if(target){spray(target.x,418,target.kind==="gift"?gold:ice);target.x=-100;r.fire=.34}
 }
-if(r.boss&&!r.guard247&&(r.held||r.tap>0)&&r.fire<=0){r.fire=.155;r.shots++;if(has(1002)&&r.shots%5===0)r.ice=2;else if(has(5)&&r.shots%power(5)===0)r.ice=Math.max(r.ice,.72);
+if(r.boss&&!r.guard247&&(r.held||r.tap>0)&&r.fire<=0){r.fire=.155;r.shots++;if(has(1002)&&r.shots%5===0)r.ice=2;else if(has(5)&&r.shots%power(5)===0)r.ice=Math.max(r.ice,.3);
 const dmg=(has(1002)?power(1002):1)*(r.snacks[1]&&r.shots%4===0?2:1)*(r.open247>0?3:1);
 if((r.boss-=dmg)<=0){wonBoss247(r);return}}
 const stopped=collisions247(r,prevFoot247,dt,speed);
@@ -4802,8 +4844,8 @@ function breath242(x,y,big,t){
 }
 function powder(r){
  // Imprints and little puffs follow foot contact in world coordinates.
- if(r.fly>r.t||has(8)||r.fast>r.t)r.marks=[];
- if(state==='run'&&!r.down&&r.fly<=r.t&&!has(8)&&r.fast<=r.t){
+ if(r.fly>r.t||(has(8)&&R.t<power(8))||r.fast>r.t)r.marks=[];
+ if(state==='run'&&!r.down&&r.fly<=r.t&&!(has(8)&&R.t<power(8))&&r.fast<=r.t){
   const marks=r.marks??=[];
   for(const [x,y,big] of [[110,r.y,false],[velosX(r),r.velosY,true]]){
    const key=big?'bigStep':'littleStep',id=Math.floor(r.d/(big?65:60));
@@ -4899,8 +4941,8 @@ const airborneVelos=r.velosY>8,velosBend=r.velosBend||0;
  const vBody=(x,y,height,pose)=>actor(true,x,y,height,false,true,pose);
  const pBody=(x,y,height,pose)=>actor(false,x,y,height,false,true,pose);
  const sled=!r.down&&r.fly>r.t;
- const glide=!r.down&&(has(8)||r.fast>r.t);
- const kind=has(8)?'board':'skate';
+ const glide=!r.down&&((has(8)&&R.t<power(8))||r.fast>r.t);
+ const kind=(has(8)&&R.t<power(8))?'board':'skate';
  if(sled)seatedSled247(vx,vy+2,true,vBody);
  else if(glide)winterGlide247(vx,vy,true,kind,r.velosV,velosBend,vBody);
  else if(!r.down&&velosBend>0)actor(true,vx,vy,116-52*smooth(velosBend),false,true,velosBend>.42?4:0);
@@ -4989,6 +5031,11 @@ function act(id){
  if(id==='looks'&&state==='home'){showLooks244();return}
  if(id==='awards'){awards240();return}
  if(state==='store'&&/^pack[0-3]$/.test(id)){offerPack240(+id[4]);return}
+ if(state==='store'&&/^renew259-\d+$/.test(id)){
+  const i=+id.split('-')[1];if(!expired(i)||!save.own.includes(i))return;
+  const price=goods[i][1];if(save.cash<price){shop('Не хватает '+num(price-save.cash)+' ❄');return}
+  save.cash-=price;save.seconds259[i]=120;save.equip=[...new Set([...save.equip,i])];persist();shop('Продлено на 120 секунд');return
+ }
  if(state==='store'&&/^(up|take)[0-9]+$/.test(id)){preview240(+id.replace(/^up|^take/,''));return}
  if(tab==='treats'&&state==='store'&&/^(get|max)[012]$/.test(id)){
  const i=+id[3];if(id.startsWith('max'))quantity(i,Math.max(1,Math.floor(save.cash/treats[i][1])));else order(i,quantity(i));return
@@ -5061,7 +5108,7 @@ async function winterItemsMax(){
    try{
     save=JSON.parse(JSON.stringify(original));
     save.own=[...new Set([...save.own,...ids])];
-    save.equip=[...new Set([...save.equip,...ids])];
+    save.equip=[...new Set([...save.equip,...ids])];for(const i of ids)if(timed(i))save.seconds259[i]=120;
     for(const id of ids)save.ranks[id]=tiers[id][0].length-1;
     save.maxWinterItemsV1=true;
     credit242();
