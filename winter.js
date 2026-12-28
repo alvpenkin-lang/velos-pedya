@@ -729,7 +729,7 @@ function icon252(k){
 const prizes252=[100,250,500,800,1200,1800,2600,4000];
 const modes255=[['Лёгкая','#087358'],['Средняя','#995006'],['Сложная','#b62949'],['Эксперт','#7039ab'],['Кошмар','#712d71'],['Инферно','#a53813'],['Бездна','#2636a0'],['Апокалипсис','#850d34']];
 let tier255=0,box256=0;const cache256=new Map();
-const waves256=[5,10,15,30,50,60,70,80];
+const waves256=[3,4,5,6,7,8,9,10];
 const boxes256=['Мастерская','Полярный','Галактика'],costs256=[1000,3500,7500];
 const base256=k=>k>=28?[6,8,9][k-28]:k<10?k:[1,2,4,5,6,7,8,9,0][(k-10)%9];
 const factor256=k=>k>=28?1:k<10?1:k<19?1.35:1.75;
@@ -1170,7 +1170,7 @@ function menu253(page='lobby',note=''){
  if(page==='play'){
   const rows=modes255.slice(4*tier255,4*tier255+4).map(([name,color],j)=>{
    const i=j+4*tier255,n=waves256[i];
-   return '<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="mode250-'+i+'">' +face256(i)+name+'<i>'+n+' '+'волн'+'</i><span>+'+num(prizes252[i])+' 🪙</span></button>'
+   return '<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="mode250-'+i+'">' +face256(i)+name+'<i>'+n+' '+(n<5?'волны':'волн')+'</i><span>+'+num(prizes252[i])+' 🪙</span></button>'
   }).join('');
   ui('defMenu251','<div class="main244 square248"><div class="dock249 lobby253 levels255">'+['Парк','Каньон'].map((s,i)=>button((map253===i?'✓ ':'')+s,'s253-map'+i,map253===i?'active255':'')).join('')+rows+btn('‹ Назад','lobby')+btn(tier255?'‹ Уровни 1–4':'Уровни 5–8 ›','tier')+'</div></div>');return
  }
@@ -1333,9 +1333,9 @@ function stepDefense248(dt){
   f.armor=f.towers.reduce((a,t)=>a+(t.kind===3?t.lv+1:0),0)
  }
  if(f.left&&(f.spawn-=dt)<=0){
-  const boss=f.wave===f.total&&f.left===1,hp=Math.round((boss?115+f.mode*75:(4+stage256(f)*5+f.mode*2)*1.05)*(1+Math.max(0,f.mode-2)*.09));
+  const boss=f.wave===f.total&&f.left===1,hp=Math.round((1.2+.08*f.mode+(f.mode<=2?.32:.6)*(f.wave-1)/(f.total-1))*(boss?115+f.mode*75:(4+stage256(f)*5+f.mode*2)*1.05)*(1+Math.max(0,f.mode-2)*.09));
   if(boss){f.note='Босс на пути к героям!';f.flash=2.6}
-  f.foes.push({d:0,hp,max:hp,boss,slow:0,pos:pos248(0)});f.left--;f.spawn=1.05-.09*f.mode
+  f.foes.push({d:0,hp,max:hp,boss,slow:0,pos:pos248(0)});f.left--;f.spawn=.92-.08*f.mode
  }
  for(const e of f.foes){
   e.slow-=dt;e.d+=dt*(e.boss?49:53+stage256(f)*9)*(e.slow>0?e.rate:1);e.pos=pos248(e.d);
@@ -1379,9 +1379,9 @@ function stepDefense248(dt){
   f.running=false;f.shots=[];
   if(!f.hp||f.wave===f.total){
    const prize=award253(f);
-   ui('defResult251','<div class="iceStack"><strong style="color:white;text-shadow:none;background:#10264c;padding:12px;border-radius:15px">'+(f.hp?'Герои спасены! '+f.total+' / '+f.total+' волн<br><span style="color:#ffe082">'+prize+'</span>':'Крокозябры прорвались!')+'</strong>'+button('Повторить','mode250-'+f.mode,'hot')+button('Штаб защиты','def248')+button('Главное меню','leave251')+'</div>');return
+   ui('defResult251','<div class="iceStack"><strong style="color:white;text-shadow:none;background:#10264c;padding:12px;border-radius:15px">'+(f.hp?'Герои спасены! '+f.total+' / '+f.total+(f.total<5?' волны':' волн')+'<br><span style="color:#ffe082">'+prize+'</span>':'Крокозябры прорвались!')+'</strong>'+button('Повторить','mode250-'+f.mode,'hot')+button('Штаб защиты','def248')+button('Главное меню','leave251')+'</div>');return
   }
-  f.money+=35;f.delay=8;f.note='Волна отбита! +35 монет';f.flash=2;defenseUI248()
+  const bonus=Math.ceil(1600/(f.total-1));f.money+=bonus;f.delay=12;f.note='Волна отбита! +'+bonus+' монет';f.flash=2;defenseUI248()
  }
 }
 const art257=new Map();
@@ -1470,7 +1470,7 @@ function scenery257(f){
   if(f.map){tri('#70342b',x-18,y+13,x-9,y-24,x+12,y-14,x+17,y+13);tri('#ffc078',x-9,y-24,x+12,y-14,x-11,y-13);continue}
   cityPine(ctx,x,y+20,.55)
  }
- txt(modes255[f.mode][0]+' · '+f.total+' '+(f.total===3?'волны':'волн'),183,34,15,gold);
+ txt(modes255[f.mode][0]+' · '+f.total+' '+(f.total<5?'волны':'волн'),183,34,15,gold);
  rect(14,61,362,34,'#071b3ac9',15);
 
  const line=road248.flat();ribbon('#102750',54,...line);ribbon('#db9766',48,...line);ribbon('#ffe0a0',34,...line);
@@ -5035,7 +5035,7 @@ function act(id){
   road248=map253?[[-20,145],[115,145],[115,285],[307,285],[307,400],[64,400],[64,516],[316,516]]:[[-20,151],[302,151],[302,291],[85,291],[85,443],[316,443],[316,531]];
   pads248=map253?[[53,223],[187,213],[246,345],[114,347],[192,459]]:[[111,219],[232,222],[158,367],[275,368],[211,511]];
   page253='';
-  def248={team:[...book253.team],map:map253,maxed:0,types:0,built:0,sales:0,ups:0,mode,total:waves256[mode],money:book253.relic?160:110,hp:book253.relic?7:5,limit:book253.relic?7:5,armor:0,wave:0,time:0,delay:15,flash:0,selected:-1,towers:[],foes:[],shots:[],note:''};
+  def248={team:[...book253.team],map:map253,maxed:0,types:0,built:0,sales:0,ups:0,mode,total:waves256[mode],money:book253.relic?400:350,hp:book253.relic?7:5,limit:book253.relic?7:5,armor:0,wave:0,time:0,delay:15,flash:0,selected:-1,towers:[],foes:[],shots:[],note:''};
   defenseUI248();return
  }
  if(state==='home'&&id==='more248'){more249();return}
