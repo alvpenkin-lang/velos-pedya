@@ -1224,18 +1224,26 @@ function action253(s){
  }else return;
  menu253(page253,msg)
 }
-function winterExpiry253(){
- if(days253(10)>0)return false;
- try{
-  const action=localStorage.getItem('vp-keep-winter253');
-  if(action==='yes')return false;
-  if(action==='archive'){
-   ui('home','<div class="iceStack"><strong>Зимний ивент в архиве. Вещи и прогресс сохранены.</strong>'+button('Вернуть ивент','keep253')+button('Главное меню','exit')+'</div>');return true
-  }
- }catch{}
- ui('home','<div class="iceStack"><strong>10 дней прошли. Закрыть зимний ивент? Все вещи и прогресс останутся в этом браузере.</strong>'+button('Оставить открытым','keep253')+button('Закрыть и убрать в архив','archive253')+'</div>');return true
+const winterEnd263=Date.parse('2027-01-02T00:00:00+03:00');
+const winterClosed263=()=>Date.now()>=winterEnd263;
+function syncWinter263(){
+ const closed=winterClosed263(),entry=$('iceGo');
+ entry.hidden=closed;entry.style.display=closed?'none':'';
+ $('welcome-play').style.gridColumn=closed?'1/-1':'';
+ if(!closed){
+  const badge=U.querySelector('.winter253');if(badge)badge.textContent=left253(6);
+  return false
+ }
+ if(state==='off'||['film254','def248','defMenu251','defResult251'].includes(state)||(state==='store'&&page253))return false;
+ if(R&&!R.training247)persist();
+ state='off';D.hidden=true;U.replaceChildren();$('welcome').inert=false;bus?.disconnect();$('welcome-play').focus();
+ return true
 }
-
+function scheduleWinter263(){
+ syncWinter263();
+ const now=Date.now();
+ if(now<winterEnd263)setTimeout(scheduleWinter263,Math.min(day253,winterEnd263-now,day253-((now-seasonStart253)%day253))+10)
+}
 function chooseDefense251(){def248=null;try{book253=read253()}catch{}menu253()}
 function drawBase251(){
  if(page253!=='lobby'||state!=='defMenu251'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return drawHQ254();
@@ -1532,7 +1540,7 @@ function home(msg=''){
  
  ui('home','<div class="main244 square248"><div class="nav244">'+button(icon244('exit')+'Меню','exit','back244')+
  '<span class="next245" aria-label="До бульдозера">Бульдозер '+roofClock245(180-save.roofTime245)+'</span><span class="money244"><span>❄</span>'+num(save.cash)+'</span></div>'+
- '<div class="winter253">'+left253(10)+'</div>'+
+ '<div class="winter253">'+left253(6)+'</div>'+
  (msg?'<p class="note244" role="status">'+msg+'</p>':'')+
  plaza248(target,claimed))
 }
@@ -5019,11 +5027,7 @@ function act(id){
  if(!id||(!live253()&&(['film254','def248','defMenu251','defResult251'].includes(state)||(state==='store'&&page253))&&syncDefense261()))return;
  if(state==='film254'){if(id==='skip254')endFilm254();return}
  if(state==='defMenu251'&&id==='replay254'){playFilm254();return}
- if(id==='archive253'&&!days253(10)){
-  try{localStorage.setItem('vp-keep-winter253','archive')}catch{}
-  $('iceGo').textContent='❄ Архив зимы';act('exit');return
- }
- if(id==='keep253'){$('iceGo').textContent='❄ Зимний забег';try{localStorage.setItem('vp-keep-winter253','yes')}catch{}home();return}
+ if(winterClosed263()&&state!=='off'&&syncWinter263())return;
  if(id.startsWith('s253-')&&(state==='defMenu251'||state==='store'&&page253)){action253(id.slice(5));return}
  if(id==='leave251'&&['def248','defMenu251','defResult251'].includes(state)){
   state='off';page253='';def248=null;D.hidden=true;$('welcome').inert=false;defenseEntry251.focus();return
@@ -5103,7 +5107,7 @@ else if(id==='intro')intro();else if(id==='skip'||id==='home'){bus?.disconnect()
 else if(id==='gift'){if(today()!==save.day){save.day=today();save.cash+=500;persist();home('Подарок +500 ❄')}}
 else if(id==='run'){startRun();controls(true)}else if(id==='begin')controls();else if(id==='rise')requestRise();else if(id==='pause')pause();else if(id==='continue')controls();else if(id==='store'){tab='items';detail242=null;shop()}else if(/^\d+$/.test(id))buy(+id)
 }
-$('iceGo').onclick=()=>{$('welcome').inert=true;D.hidden=false;if(!winterExpiry253())save.story240?home():intro()};
+$('iceGo').onclick=()=>{if(winterClosed263())return;$('welcome').inert=true;D.hidden=false;save.story240?home():intro()};
 U.onclick=e=>act(e.target.closest('button')?.dataset.id);
 async function winterInvite49(){
  const match=/^#winter49=([A-Za-z0-9_-]{43})$/.exec(location.hash);
@@ -5173,18 +5177,13 @@ async function winterItemsMax(){
 }
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#wintermax='))location.reload()});
 function openWinter241(){
- if(window.location?.hash?.startsWith('#wintermax=')){winterItemsMax();return}
- if(window.location?.hash?.startsWith('#winter49=')){winterInvite49();return}
  if(state!=='off')return;
  const route=window.location?.search||'';
- if(!days253(10)){
-  let action;try{action=localStorage.getItem('vp-keep-winter253')}catch{}
-  if(action==='archive')$('iceGo').textContent='❄ Архив зимы';
-  if(!route&&!action){$('welcome').inert=true;D.hidden=false;winterExpiry253();return}
-  if(action==='archive'&&/[?&]\w+=winter(?:&|$)/.test(route)){$('iceGo').onclick();return}
- }
  if(/[?&]defense=heroes(?:&|$)/.test(route)){openDefense251();return}
- if(/[?&]square=winter(?:&|$)/.test(route)){$('welcome').inert=true;D.hidden=false;if(!winterExpiry253())home();return}
+ if(winterClosed263())return;
+ if(window.location?.hash?.startsWith('#wintermax=')){winterItemsMax();return}
+ if(window.location?.hash?.startsWith('#winter49=')){winterInvite49();return}
+ if(/[?&]square=winter(?:&|$)/.test(route)){$('welcome').inert=true;D.hidden=false;home();return}
  if(/(?:^|[?&])(map|mini|bosses)=winter(?:&|$)/.test(route)){
   $('welcome').inert=true;D.hidden=false;
   if(route.includes('map=winter'))map247();else if(route.includes('mini=winter'))miniMenu247();else practiceMenu247();
@@ -5249,7 +5248,7 @@ function frame(now){
  if(previous&&now-previous<limit){wake();return}
  const dt=previous?Math.min(.066,(now-previous)/1000):0;
  previous=now;clock+=dt;
- if(state==='home'&&Math.floor(clock)!==Math.floor(clock-dt)){const badge=U.querySelector('.winter253');if(badge)badge.textContent=left253(10)}
+ if(state==='home'&&Math.floor(clock)!==Math.floor(clock-dt)){const badge=U.querySelector('.winter253');if(badge)badge.textContent=left253(6)}
  if(state==='intro'){if(time<8&&time+dt>=8)bells();time+=dt;if(time>=15.6)home()}
  if(state==='film254'&&(reel254+=dt)>=10.5)endFilm254();
  if(state==='def248'){
@@ -5270,5 +5269,8 @@ document.addEventListener('visibilitychange',()=>{previous=0;wake()});
 syncWinter247();
 syncLegend258(book253);
 styleItems();wake();
+scheduleWinter263();
+window.addEventListener('pageshow',syncWinter263);
+document.addEventListener('visibilitychange',syncWinter263);
 openWinter241();
 })();
