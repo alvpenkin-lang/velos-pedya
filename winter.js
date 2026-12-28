@@ -981,7 +981,7 @@ function workshop254(t){
 }
 
 function openDefense251(){
- if(state!=='off')return;
+ if(state!=='off'||!live253())return;
  $('welcome').inert=true;D.hidden=false;
  let seen=false;try{seen=localStorage.getItem(seen254)==='1'}catch{}
  if(seen||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)chooseDefense251();else playFilm254()
@@ -990,7 +990,29 @@ defenseEntry251.onclick=openDefense251;
 // Moscow calendar days, including 27 December.
 const seasonStart253=Date.parse('2026-12-27T00:00:00+03:00'),day253=86400000;
 const days253=n=>Math.max(0,Math.min(n,Math.ceil((seasonStart253+n*day253-Date.now())/day253)));
-const live253=()=>Date.now()>=seasonStart253&&days253(31)>0;
+const defenseEnd261=Date.parse('2027-01-17T00:00:00+03:00');
+const live253=()=>Date.now()<defenseEnd261;
+function syncDefense261(){
+ const live=live253();
+ defenseEntry251.hidden=!live;
+ defenseEntry251.style.display=live?'':'none';
+ if(!live){
+  if(['film254','def248','defMenu251','defResult251'].includes(state)||(state==='store'&&page253)){
+   state='off';page253='';def248=null;D.hidden=true;U.replaceChildren();$('welcome').inert=false;$('iceGo').focus();
+   return true
+  }
+ }else{
+  const clockNode=U.querySelector('.clock254,.time253');
+  if(clockNode)clockNode.textContent=clockNode.textContent.replace(/Закончится через .+$/,left253(21))
+ }
+ return false
+}
+function scheduleDefense261(){
+ syncDefense261();
+ const now=Date.now();
+ if(now<defenseEnd261)setTimeout(scheduleDefense261,Math.min(day253,defenseEnd261-now,day253-((now-seasonStart253)%day253))+10)
+}
+
 const left253=n=>{const d=days253(n);return d?'Закончится через '+d+' '+(d%10===1&&d!==11?'день':d%10>=2&&d%10<=4&&(d<12||d>14)?'дня':'дней'):'Срок ивента истёк'};
 const key253='vp-heroes-season-2026-v1';
 function read253(){
@@ -1021,7 +1043,7 @@ function lobby254(b){
  const card=(title,sub,id,ico,cls='')=>button(icon244(ico)+'<span>'+title+'<small>'+sub+'</small></span>',id,cls);
  const done=all256(b).filter(([,v,n])=>v>=n).length;
  ui('defMenu251','<div class="main244 square248"><div class="base254">'+
- '<div class="clock254">'+'🪙 '+num(b.coins||0)+' · '+left253(31)+'</div>'+
+ '<div class="clock254">'+'🪙 '+num(b.coins||0)+' · '+left253(21)+'</div>'+
  card('В бой','Выбрать карту и сложность','s253-play','run','fight254')+
  card('Магазин','Ящики · '+(b.boxes+(b.polar||0)+(b.galaxy||0)),'s253-shop','gift','shop254')+
  card('Инвентарь','Собрать отряд · '+b.team.length+'/5','s253-bag','looks','team254')+
@@ -1136,6 +1158,9 @@ function award253(f){
 
 
 let page253='',map253=0;
+scheduleDefense261();
+window.addEventListener('pageshow',syncDefense261);
+document.addEventListener('visibilitychange',syncDefense261);
 function menu253(page='lobby',note=''){
  page253=page;
  const b=book253,btn=(s,id)=>button(s,'s253-'+id);
@@ -1163,7 +1188,7 @@ function menu253(page='lobby',note=''){
    pool256().map(([k,p])=>'<div class="row253">'+unit(k)+'<b>'+num(p)+'%</b>'+(b.owned.includes(k)?'✓':'')+'</div>').join('')+btn('В инвентарь','bag')
  }
  if(page==='quests'||page==='expert')html=legendCard258(b)+html;
- ui('store','<div class="season253"><header>'+btn('‹ Назад','lobby')+'<b>'+({expert:'Испытания',shop:'Магазин · Ящики',quests:'Задания',bag:'Инвентарь'})[page]+'</b></header><div class="time253">'+left253(31)+'</div>'+(note?'<div role="status" class="note253">'+note+'</div>':'')+html+'</div>')
+ ui('store','<div class="season253"><header>'+btn('‹ Назад','lobby')+'<b>'+({expert:'Испытания',shop:'Магазин · Ящики',quests:'Задания',bag:'Инвентарь'})[page]+'</b></header><div class="time253">'+left253(21)+'</div>'+(note?'<div role="status" class="note253">'+note+'</div>':'')+html+'</div>')
 }
 function action253(s){
  const b=book253;
@@ -4991,7 +5016,7 @@ ctx.restore()
 function intro(){time=-4.4;D.hidden=false;try{audio??=new AudioContext();audio.resume();bus?.disconnect();bus=audio.createGain();bus.connect(audio.destination)}catch{}ui('intro',button('Пропустить ›','skip'))}
 function pause(){if(!R.training247)persist();R.held=R.duck247=false;R.attackPointer247=R.duckPointer247=null;ui('home','<div class="iceStack"><strong>Пауза · Этап '+R.n+' · '+cash()+'</strong>'+button('Продолжить','continue','hot')+button('Закончить забег','home')+'</div>')}
 function act(id){
- if(!id)return;
+ if(!id||(!live253()&&(['film254','def248','defMenu251','defResult251'].includes(state)||(state==='store'&&page253))&&syncDefense261()))return;
  if(state==='film254'){if(id==='skip254')endFilm254();return}
  if(state==='defMenu251'&&id==='replay254'){playFilm254();return}
  if(id==='archive253'&&!days253(10)){
@@ -5218,6 +5243,7 @@ function wake(){
 }
 function frame(now){
  pending=false;
+ if(!live253()&&['film254','def248','defMenu251','defResult251'].includes(state)&&syncDefense261())return;
  if(state==='off'||state==='store'||document.hidden){previous=0;return}
  const limit=state==='def248'||state==='film254'?31:state==='run'||state==='roof'||state==='mini'?0:state==='intro'?32:49;
  if(previous&&now-previous<limit){wake();return}
