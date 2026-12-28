@@ -29,7 +29,7 @@ function tick259(a,dt){
 }
 function init259(a,list){
  a.timed259=save.equip.filter(i=>timed(i)&&list.includes(i));
- a.snow259=a.timed259.includes(1)?power(1):0
+ a.snow259=a.timed259.includes(1)?Math.max(0,a.shield-shieldStart(list.filter((_,j)=>j!==list.indexOf(1)))):0
 }
 function absorb259(a){if(a.snow259>0)a.snow259--;a.shield--}
 save.log240??={flakes:0,rises:0,packs:0,wins:Array.from({length:Math.max(0,save.stage-1)},(_,i)=>i+1)};
@@ -2413,7 +2413,7 @@ window.snow23={
  on(i){return !practiceMode&&!expired(i)&&gear?.list.includes(i)&& (i!==8||gear.sec<power(8))&&['run','fight'].includes(mode)},
  tick(dt){
  if(!gear||practiceMode||!['run','fight'].includes(mode))return;
- let a=gear;tick259(a,dt);if(this.on(1004)&&a.shield<power(1004)&&Math.floor(a.sec/5)<Math.floor((a.sec+dt)/5))a.shield++;a.sec+=dt;a.frozen-=dt;
+ let a=gear;tick259(a,dt);if(this.on(1004)&&a.shield<power(1004)&&Math.floor(a.sec/5)<Math.floor((a.sec+dt)/5))addShield260(a);a.sec+=dt;a.frozen-=dt;
  if(this.on(2)&&a.sec<power(2)&&mode==='run'){
   // Suspend sled lift on the approach to a low gate. Normal gravity brings
   // Pedya down in time to hold Prone, and flight resumes only after clearance.
@@ -2532,7 +2532,7 @@ function permanent240(i,name,note,cost,featured=false){
  const style=featured?'armor-shop241'+(own?' owned212':''):'relic213 '+['tier0','tone2','tone0','tone1','wings214'][i%5];
  const badge=featured?'<span class="rare212">Навсегда</span>':'';
  const action=(featured?'buy-armor241 ':'')+(max?'max214':'');
- return '<article class="'+style+'">'+art240(i)+'<div>'+badge+'<h3>'+name+'</h3><p>'+(n?effect(i,n):note)+' · '+duration(i)+'</p>'+toggle+'</div><div class="progress214">'+levelTrack240(heading,label,cells)+'</div><footer><div><strong class="'+(featured?'armor-cost241':'')+'">'+(max?'Все улучшения куплены':num(price)+' ❄')+'</strong><small class="'+(featured?'armor-state241':'')+'">'+(max?'Максимальный уровень':price>save.cash?'Не хватает '+num(price-save.cash)+' ❄':'Останется '+num(save.cash-price)+' ❄')+'</small></div><button type="button" data-id="'+(own?'up':'take')+i+'" '+(max||price>save.cash?'disabled ':'')+'class="'+action+'">'+(max?'Максимум':own?'Улучшить':'Купить')+'</button></footer></article>'
+ return '<article class="'+style+'">'+art240(i)+'<div>'+badge+'<h3>'+name+'</h3><p>'+(n?effect(i,n):note)+' · '+duration(i)+([1,4,7,1000,1004].includes(i)?' · Общий предел — 10 щитов.':'')+'</p>'+toggle+'</div><div class="progress214">'+levelTrack240(heading,label,cells)+'</div><footer><div><strong class="'+(featured?'armor-cost241':'')+'">'+(max?'Все улучшения куплены':num(price)+' ❄')+'</strong><small class="'+(featured?'armor-state241':'')+'">'+(max?'Максимальный уровень':price>save.cash?'Не хватает '+num(price-save.cash)+' ❄':'Останется '+num(save.cash-price)+' ❄')+'</small></div><button type="button" data-id="'+(own?'up':'take')+i+'" '+(max||price>save.cash?'disabled ':'')+'class="'+action+'">'+(max?'Максимум':own?'Улучшить':'Купить')+'</button></footer></article>'
 }
 let offer240=null;
 function preview240(i){
@@ -2559,7 +2559,12 @@ function loadout(regular=false){
  }
  return list
 }
-function shieldStart(list){return [1,7,1000,1004].reduce((v,i)=>v+list.filter(k=>k===i).length*power(i),0)}
+const shieldCap260=10;
+function shieldStart(list){return Math.min(shieldCap260,[1,7,1000,1004].reduce((v,i)=>v+list.filter(k=>k===i).length*power(i),0))}
+function addShield260(a){
+ if(a.shield>=shieldCap260)return;
+ a.shield++;
+}
 function flakes(mult,on){return 50*mult*(on(1001)?power(1001):1)+(on(1003)?power(1003):0)+(on(3)?power(3):0)}
 const skins=[...document.querySelectorAll('#shop-panel article')];
 function skin247(e,j){
@@ -4333,12 +4338,12 @@ function step(dt){
 let r=R;
 if(!r.started){
  r.started=true;
- r.snacks=treats.map((_,i)=>{if(!save.stock[i])return false;save.stock[i]--;return true});
- if(r.snacks[0])r.shield+=1;
+ r.snacks=treats.map((_,i)=>{if(!save.stock[i]||(i===0&&r.shield>=shieldCap260))return false;save.stock[i]--;return true});
+ if(r.snacks[0])addShield260(r);
  if(r.snacks.some(Boolean))persist()
 }
 if(!r.training247)tick259(r,dt);
-if(!r.training247&&has(1004)&&r.shield<power(1004)&&Math.floor(r.t/5)<Math.floor((r.t+dt)/5))r.shield++;
+if(!r.training247&&has(1004)&&r.shield<power(1004)&&Math.floor(r.t/5)<Math.floor((r.t+dt)/5))addShield260(r);
 if(!r.training247&&countRoof245(dt))return;
 const prevFoot247=r.y;
 r.gap=Math.min(112,r.gap+dt*8);if(r.retry&&r.retry.x<74)r.retry=null;r.tap=(r.tap||0)-dt;r.t+=dt;r.inv-=dt;r.fire-=dt;r.ice-=dt;r.v-=1160*dt;r.y+=r.v*dt;if(r.y<=0){r.y=r.j=r.v=0}
@@ -4736,7 +4741,7 @@ function updateStats243(r,ready,b,wait,hint){
   nodes.life.innerHTML=r.crown248?'❤️ × '+r.hp:stickers245(r.hp);nodes.life.dataset.hp=String(r.hp);
   nodes.life.setAttribute('role','img');nodes.life.setAttribute('aria-label','Жизни '+r.hp+' из '+(r.crown248?10:5))
  }
- show('armor',r.shield?'Щит: '+r.shield:'');
+ show('armor',r.shield?'Щит: '+r.shield+'/10':'');
  show('effect',buffs[Math.floor(r.t/2)%buffs.length]||'');
  show('gap','Отрыв: '+gap);
  nodes.gap.style.color=gap<=45?'#ff9388':gap<=75?'#ffdb80':'#d6e6f4';
