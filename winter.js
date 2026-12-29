@@ -1266,7 +1266,7 @@ function range251(t){if(t.kind===0)return 110+t.lv*10;return area255(t.kind)?108
 let road248=[[-20,151],[302,151],[302,291],[85,291],[85,443],[316,443],[316,531]];
 let pads248=[];
 const spaceTD=62;
-function skipOK(f){return f.running&&!f.paused&&f.wave<f.total&&f.kills*4>=f.count}
+function skipOK(f){return f.running&&!f.paused&&f.earlyTD==null&&f.wave<f.total&&f.kills*4>=f.count}
 function placeTD(e){
  const f=def248;if(state!=='def248'||f.paused||!live253())return;
  const r=C.getBoundingClientRect(),x=(e.clientX-r.left)*390/r.width,y=(e.clientY-r.top)*680/r.height;
@@ -1294,8 +1294,8 @@ const builds250=[
  ['Бластер',50,'Бьёт по одному',l=>'Урон '+(2+2*l)+' · дальность '+(132+10*l)],
  ['Ледяная пушка',60,'Замедляет',l=>'Урон '+(1+l)+' · замедление '+(38+10*l)+'%'],
  ['Снеговик',75,'Бьёт по площади',l=>'Урон всем рядом '+(2+2*l)+' · радиус '+(108+l*12)],
- ['Щит героев',40,'Ловит удары',l=>'Защита на волну +'+(l)],
- ['Плазматрон',95,'Стреляет очередями',l=>'Урон '+(3+2*l)+' · 3,6 выстрела/с'],
+ ['Щит героев',40,'Ловит удары',l=>'Защита +'+l+' · каждую 3-ю волну ещё +1'],
+ ['Плазматрон',95,'Стреляет очередями',l=>'Урон '+(3+2*l)+' · ≈ 3,9 выстрела/с'],
  ['Гроза',105,'Бьёт по площади',l=>'Урон всем рядом '+(5+3*l)+' · радиус '+(108+12*l)],
  ['Дублет',85,'Две цели',l=>'Урон '+(4+3*l)+' по двум целям'],
  ['Вулкан',110,'Огненный залп',l=>'Урон по площади '+(9+6*l)],
@@ -1308,7 +1308,7 @@ const builds250=[
  builds250.push([name,price+10*Math.floor(j/9),desc+' · +'+(j<9?35:75)+'%',l=>stats(l).replace(/\d+/,n=>Math.ceil(n*factor256(k)))])
 });
 builds250.push(
- ['Разведчик',85,'Две цели · разгон при стрельбе',l=>'Урон '+(4+3*l)+' · до 4,5 залпа/с'],
+ ['Разведчик',85,'Две цели · разгон при стрельбе',l=>'Урон '+(4+3*l)+' · до 4,9 залпа/с'],
  ['Ледокол',120,'Замедляет группу',l=>'Урон '+(3+3*l)+' · по замедленным ×2'],
  ['Зенит',145,'Каждый третий луч усилен',l=>'Урон '+(9+4*l)+' · боссам ×2 · каждый 3-й ×2']
 );colors253.push('#51ffe1','#81baff','#ffcf66');ranks253.push('Элитный','Полярный','Космический');
@@ -1328,20 +1328,20 @@ function defenseUI248(){
     '<div class="choices250">'+f.team.map(k=>{const [name,cost,desc]=builds250[k];return button(icon252(k)+'<span>'+name+'<b>'+cost+' монет</b><small>'+desc+'</small></span>','buy250-'+k)}).join('')+'</div>')+'</div>'
  }
  ui('def248','<div class="def248"><div style="display:flex;justify-content:space-between;height:10cqw">'+button('‹ Меню','leave251')+button(f.paused?'Продолжить':'Ⅱ Пауза','stop248')+'</div>'+
- (f.paused?'':'<button data-id="skipTD" '+(skipOK(f)?'':'hidden')+' style="position:absolute;top:1.7%;left:48%;transform:translateX(-50%);font-size:3.2cqw;background:#145642;color:white;white-space:nowrap">Пропустить волну</button><button aria-label="Выбрать место" data-id="groundTD" style="position:absolute;inset:15% 0 17%;width:100%;height:68%;padding:0;border:none;box-shadow:none;background:transparent;pointer-events:auto;touch-action:manipulation"></button>'+pads248.map(([x,y],j)=>f.towers[j]?'<button aria-label="'+builds250[f.towers[j].kind][0]+' уровень '+f.towers[j].lv+'" data-id="pad248-'+j+'" class="pad248 built248" style="left:'+x/3.9+'%;top:'+y/6.8+'%"></button>':'').join(''))+menu+'</div>')
+ (f.paused?'':'<button data-id="skipTD" '+(skipOK(f)?'':'hidden')+' style="position:absolute;top:1.7%;left:48%;transform:translateX(-50%);font-size:3.2cqw;background:#145642;color:white;white-space:nowrap">Вызвать волну</button><button aria-label="Выбрать место" data-id="groundTD" style="position:absolute;inset:15% 0 17%;width:100%;height:68%;padding:0;border:none;box-shadow:none;background:transparent;pointer-events:auto;touch-action:manipulation"></button>'+pads248.map(([x,y],j)=>f.towers[j]?'<button aria-label="'+builds250[f.towers[j].kind][0]+' уровень '+f.towers[j].lv+'" data-id="pad248-'+j+'" class="pad248 built248" style="left:'+x/3.9+'%;top:'+y/6.8+'%"></button>':'').join(''))+menu+'</div>')
 }
 function defenseAct248(id){
  const f=def248;
  if(id==='stop248'){f.paused=!f.paused;defenseUI248();return}
  if(f.paused)return;
- if(id==='skipTD'){if(!skipOK(f))return;f.left=0;f.foes=[];f.skipped=true;stepDefense248(0);return}
+ if(id==='skipTD'){if(!skipOK(f))return;f.earlyTD=1;f.note='Следующая волна через 1 с';f.flash=1;defenseUI248();return}
  if(/^pad248-\d+$/.test(id)){const i=+id.slice(7);if(!f.towers[i])return;f.selected=f.selected===i?-1:i}
  else if(id==='close250')f.selected=-1;
  else if(f.selected>=0){
   const t=f.towers[f.selected];
   if(t&&id==='target251'&&(single255(t.kind))){t.strong=!t.strong;defenseUI248();return}
   if(t&&id==='sell251'){
-   f.sales++;f.money+=sell251(t);if(t.kind===3)f.armor=Math.max(0,f.armor-t.lv);
+   f.sales++;f.money+=sell251(t);if(t.kind===3)f.armor=Math.max(0,f.armor-shieldTD(t,f));
    delete f.towers[f.selected];f.selected=-1;defenseUI248();return
   }
   const buy=!t&&/^buy250-[0-9]{1,2}$/.test(id)&&f.team.includes(+id.slice(7));
@@ -1351,27 +1351,40 @@ function defenseAct248(id){
   f.money-=cost;
   if(buy){f.built++;f.types|=1<<k;f.towers[f.selected]={kind:k,lv:1,wait:0,angle:-Math.PI/2}}
   else {f.ups++;t.lv++;if(t.lv===3)f.maxed++}
-  if(k===3)f.armor+=1;
+  if(k===3)f.armor+=buy?shieldTD(f.towers[f.selected],f):1;
   f.selected=-1;f.note=builds250[k][0]+' · уровень '+(buy?1:t.lv);f.flash=1.5
  }else return;
  defenseUI248()
 }
 function stage256(f){return 1+(f.wave-1)*(2+2*f.mode)/(f.total-1)}
+function startWaveTD(f){
+ f.start256=f.time;f.running=true;f.wave++;f.earlyTD=null;
+ const stage=stage256(f),count=4+2*Math.ceil(stage)+f.mode;
+ f.kills=0;f.count=count;
+ const w={wave:f.wave,total:f.total,mode:f.mode,stage,left:count,spawn:0};
+ (f.groupsTD??=[]).push(w);
+ f.armor=f.towers.reduce((a,t)=>a+(t.kind===3?shieldTD(t,f):0),0);
+ const b=U.querySelector('[data-id="skipTD"]');if(b)b.hidden=true
+}
+function shieldTD(t,f){return t.lv+(f.wave>0&&f.wave%3===0?1:0)}
 function stepDefense248(dt){
  const f=def248;if(f.paused)return;
  f.time+=dt;f.flash-=dt;
  if(!f.running){
   f.delay-=dt;if(f.delay>1e-7)return;
-  f.start256=f.time;f.running=true;f.wave++;f.left=4+2*Math.ceil(stage256(f))+f.mode;f.spawn=0;f.count=f.left;f.kills=0;f.skipped=false;
-  f.armor=f.towers.reduce((a,t)=>a+(t.kind===3?t.lv:0),0)
- }
- if(f.left&&(f.spawn-=dt)<=0){
-  const boss=f.wave===f.total&&f.left===1,hp=Math.round((1.2+.08*f.mode+(f.mode<=2?.32:.6)*(f.wave-1)/(f.total-1))*(boss?115+f.mode*75:(4+stage256(f)*5+f.mode*2)*1.05)*(1+Math.max(0,f.mode-2)*.09));
-  if(boss){f.note='Босс на пути к героям!';f.flash=2.6}
-  f.foes.push({d:0,hp,max:hp,boss,slow:0,pos:pos248(0)});f.left--;f.spawn=.92-.08*f.mode
+  startWaveTD(f)
+ }else if(f.earlyTD!=null&&(f.earlyTD-=dt)<=1e-7)startWaveTD(f);
+ f.left=0;
+ for(const w of f.groupsTD){
+  if(w.left&&(w.spawn-=dt)<=1e-7){
+   const boss=w.wave===f.total&&w.left===1,hp=Math.round((1.2+.08*f.mode+(f.mode<=2?.32:.6)*(w.wave-1)/(f.total-1))*(boss?115+f.mode*75:(4+w.stage*5+f.mode*2)*1.05)*(1+Math.max(0,f.mode-2)*.09));
+   if(boss){f.note='Босс на пути к героям!';f.flash=2.6}
+   f.foes.push({d:0,hp,max:hp,boss,slow:0,pos:pos248(0),wave:w.wave,speed:boss?49:53+w.stage*9});w.left--;w.spawn=.92-.08*f.mode
+  }
+  f.left+=w.left
  }
  for(const e of f.foes){
-  e.slow-=dt;e.d+=dt*(e.boss?49:53+stage256(f)*9)*(e.slow>0?e.rate:1);e.pos=pos248(e.d);
+  e.slow-=dt;e.d+=dt*e.speed*(e.slow>0?e.rate:1);e.pos=pos248(e.d);
   if(!e.pos){const damage=e.boss?5:1,blocked=Math.min(damage,f.armor);f.armor-=blocked;f.hp=Math.max(0,f.hp-damage+blocked);e.hp=0}
  }
  f.towers.forEach((t,i)=>{
@@ -1398,25 +1411,34 @@ function stepDefense248(dt){
    if(t.kind===1)t.wait=.78;
    if(t.kind===2)t.wait=1.5;
    if(t.kind===28)t.wait=Math.max(.2,.4-.04*t.volley);
-   t.wait*=t.kind===0?1.4:t.kind<=2?1.25:1.12;
+   t.wait*=(t.kind===0?1.4:t.kind<=2?1.25:1.12)/1.1;
   for(const e of near){
    e.hp-=t.kind===0?[0,3,5,8][t.lv]:t.kind===2?1+2*t.lv:Math.ceil(factor256(t.kind)*((t.kind===29&&e.slow>0)||(t.kind===30&&t.volley%3===0)?2:1)*(kind===9?(9+4*t.lv)*(e.boss?2:1):kind===8?3+3*t.lv:kind===7?9+6*t.lv:kind===6?4+3*t.lv:kind===5?5+3*t.lv:kind===4?3+2*t.lv:kind===1?1+t.lv:2+2*t.lv));
    if(kind===1||kind===8){e.slow=1.3;e.rate=(t.kind===1?.8:kind===1?.62:.65)-.1*t.lv}
    if(!area)f.shots.push({x,y,end:e.pos,range:0,life:.22,c:colors253[t.kind],ray:kind===9})
-   if(e.hp<=0){f.money+=2;f.kills++;if(e.boss)f.bossKill=true;
+   if(e.hp<=0){f.money+=2;if(e.wave===f.wave)f.kills++;if(e.boss)f.bossKill=true;
     if(f.kills===Math.ceil(f.count/4)&&skipOK(f)){const b=U.querySelector('[data-id="skipTD"]');if(b)b.hidden=false}}
   }
   if(area)f.shots.push({x,y,end:best.pos,range,life:.22,c:colors253[t.kind]})
  });
  f.shots=f.shots.filter(o=>(o.life-=dt)>0);
  f.foes=f.foes.filter(e=>e.hp>0);
- if(!f.hp||(!f.left&&!f.foes.length)){
+ for(const w of f.groupsTD){
+  if(w.left||w.ended||f.foes.some(e=>e.wave===w.wave))continue;
+  w.ended=true;
+  if(f.hp&&w.wave<f.total){
+   const bonus=Math.ceil(400/(f.total-1));f.money+=bonus;
+   if(f.earlyTD==null){f.note='Волна '+w.wave+' завершена · +'+bonus+' монет';f.flash=2}
+  }
+ }
+ f.groupsTD=f.groupsTD.filter(w=>!w.ended);
+ if(!f.hp||(!f.groupsTD.length&&f.earlyTD==null)){
   f.running=false;f.shots=[];
   if(!f.hp||f.wave===f.total){
    const prize=award253(f);
    ui('defResult251','<div class="iceStack"><strong style="color:white;text-shadow:none;background:#10264c;padding:12px;border-radius:15px">'+(f.hp?'Герои спасены! '+f.total+' / '+f.total+(f.total<5?' волны':' волн')+'<br><span style="color:#ffe082">'+prize+'</span>':'Крокозябры прорвались!')+'</strong>'+button('Повторить','mode250-'+f.mode,'hot')+button('Штаб защиты','def248')+button('Главное меню','leave251')+'</div>');return
   }
-  const bonus=Math.ceil(400/(f.total-1));f.money+=bonus;f.delay=f.skipped?3:12;f.note=(f.skipped?'Волна пропущена · +':'Волна отбита! +')+bonus+' монет';f.flash=2;defenseUI248()
+  f.delay=12;defenseUI248()
  }
 }
 const art257=new Map();
@@ -1543,7 +1565,7 @@ function drawDefense248(){
   if(e===chosen?.target252&&(single255(chosen.kind))){
    ctx.save();ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.pos[0],e.pos[1],e.boss?34:20,0,7);ctx.stroke();ctx.restore()
   }
-  walker250(e,f.wave)
+  walker250(e,e.wave)
  }
  const chief=f.foes.find(e=>e.boss);
  if(chief&&f.selected<0){
