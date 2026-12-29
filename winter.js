@@ -726,7 +726,7 @@ function icon252(k){
  if(k>=4)return '<span style="display:inline-flex;filter:hue-rotate('+(k===4?265:98)+'deg)">'+icon252(k-4)+'</span>';
  return '<span aria-hidden="true" class="art252" style="background-position:'+(k%2*100)+'% '+(k>1?100:0)+'%"></span>'
 }
-const prizes252=[10,25,50,80,120,180,260,400];
+const coinLabelTD=n=>num(n)+' '+(n%100>=11&&n%100<=14?'монет':n%10===1?'монета':n%10>=2&&n%10<=4?'монеты':'монет');const coinTD='<svg class="vCoinTD" viewBox="0 0 48 48" role="img" aria-label="Велос-монета"><circle cx="24" cy="25" r="22" fill="#c76b0d" stroke="#632e09" stroke-width="2"/><circle cx="24" cy="22" r="21" fill="#ffcd34" stroke="#fff19c" stroke-width="2"/><circle cx="24" cy="22" r="16.5" fill="#ffac16" stroke="#b96107" stroke-width="2"/><path d="M9 19Q13 5 28 7L11 30Z" fill="#ffe66b"/><path d="M17 12H25C34 12 34 20 29 22C36 24 33 33 26 33H17ZM21 16V20H25C29 20 29 16 25 16ZM21 24V29H26C30 29 30 24 26 24Z" fill-rule="evenodd" fill="#813b06" stroke="#fff1a0" stroke-width=".7"/><path d="M10 1L12 7L18 9L12 11L10 17L8 11L2 9L8 7Z" fill="#fff"/></svg>';const prizes252=[10,25,50,80,120,180,260,400];
 const modes255=[['Лёгкая','#087358'],['Средняя','#995006'],['Сложная','#b62949'],['Эксперт','#7039ab'],['Кошмар','#712d71'],['Инферно','#a53813'],['Бездна','#2636a0'],['Апокалипсис','#850d34']];
 let tier255=0,box256=0;const cache256=new Map();
 const waves256=[3,4,5,6,7,8,9,10];
@@ -770,7 +770,7 @@ css248.textContent=`
 #festival #iceUI .square248 .levels255 .active255{background:#106d68;border-color:#77ffde}
 
 #festival #iceUI .base254{position:absolute;inset:45% 4% 2%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:16fr 22fr 21fr 21fr 16fr;gap:1.9cqw}
-#festival #iceUI .base254 button.walletTD{grid-column:1/-1;justify-content:center;font-size:4cqw;background:linear-gradient(#fff4a6,#ffbd40);color:#392106;text-align:center;white-space:normal}
+#festival #iceUI svg.vCoinTD{display:inline-block;vertical-align:-.24em;width:1.32em;height:1.32em;flex:none;pointer-events:none;filter:drop-shadow(0 1px 1px #42210080)}#festival #iceUI .base254 .shop254 svg.vCoinTD{width:8cqw;height:8cqw}#festival #iceUI .base254 .shop254 small{font-size:3.45cqw;color:#fff4b0;white-space:nowrap;font-variant-numeric:tabular-nums}#festival #iceUI .base254 .shop254 small.longTD{font-size:2.9cqw}
 #festival #iceUI .season253 .walletPanelTD{background:#102b51;color:#fff;border:1px solid #659bd9;border-radius:4cqw;padding:3cqw;display:grid;gap:2cqw;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
 #festival #iceUI .walletPanelTD strong{grid-column:1/-1;color:#ffe88d;font:900 5cqw system-ui}
 #festival #iceUI .walletPanelTD button,#festival #iceUI .relic253 button{white-space:normal;min-height:11cqw;height:auto;font:800 3.65cqw system-ui;padding:2cqw;color:white;background:#174881;border:1px solid #77baf9}
@@ -1048,12 +1048,12 @@ function lobby254(b){
  const card=(title,sub,id,ico,cls='')=>button(icon244(ico)+'<span>'+title+'<small>'+sub+'</small></span>',id,cls);
  const done=all256(b).filter(([,v,n])=>v>=n).length;
  ui('defMenu251','<div class="main244 square248"><div class="base254">'+
- '<div style="position:absolute;bottom:101%;left:0;width:100%;text-align:center;color:white;text-shadow:0 1px 3px #000;font:700 3.1cqw system-ui"><span class="time253">'+left253(21)+'</span></div><button data-id="s253-shop" class="walletTD">🪙 '+num(b.coins||0)+' Велос-монет · В магазин ›</button>'+
+ '<div class="clock254">'+left253(21)+'</div>'+
  card('В бой','Выбрать карту и сложность','s253-play','run','fight254')+
- card('Магазин','Ящики · '+(b.boxes+(b.polar||0)+(b.galaxy||0)),'s253-shop','gift','shop254')+
+ button(coinTD+'<span>Магазин<small class="'+(b.coins>=1000000?'longTD':'')+'">'+coinLabelTD(b.coins||0)+'</small></span>','s253-shop','shop254')+
  card('Инвентарь','Собрать отряд · '+b.team.length+'/5','s253-bag','looks','team254')+
- card('Задания','+100 🪙 · '+done+'/55','s253-quests','awards','quest254')+
- card('Испытания','+200 🪙 · '+expert254(b).filter(t=>t[1]>=t[2]).length+'/12','s253-expert','awards','hard254')+
+ card('Задания','+100 '+coinTD+' · '+done+'/55','s253-quests','awards','quest254')+
+ card('Испытания','+200 '+coinTD+' · '+expert254(b).filter(t=>t[1]>=t[2]).length+'/12','s253-expert','awards','hard254')+
  button(icon244('film')+'Заставка','replay254','back254')+button(icon244('exit')+'Главное меню','leave251','back254')+'</div></div>')
 }
 function drawHQ254(){
@@ -1175,25 +1175,25 @@ function menu253(page='lobby',note=''){
  if(page==='play'){
   const rows=modes255.slice(4*tier255,4*tier255+4).map(([name,color],j)=>{
    const i=j+4*tier255,n=waves256[i];
-   return '<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="mode250-'+i+'">' +face256(i)+name+'<i>'+n+' '+(n<5?'волны':'волн')+'</i><span>+'+num(prizes252[i])+' 🪙</span></button>'
+   return '<button class="lane248" style="background:linear-gradient('+color+',#112443)" data-id="mode250-'+i+'">' +face256(i)+name+'<i>'+n+' '+(n<5?'волны':'волн')+'</i><span>+'+num(prizes252[i])+' '+coinTD+'</span></button>'
   }).join('');
   ui('defMenu251','<div class="main244 square248"><div class="dock249 lobby253 levels255">'+['Парк','Каньон'].map((s,i)=>button((map253===i?'✓ ':'')+s,'s253-map'+i,map253===i?'active255':'')).join('')+rows+btn('‹ Назад','lobby')+btn(tier255?'‹ Уровни 1–4':'Уровни 5–8 ›','tier')+'</div></div>');return
  }
  const relic='<div class="relic253">✦ Ядро героев · '+(b.relic?'Получено навсегда':'За все 7 заданий')+'<p>+2 жизни и +50 монет в начале каждого боя защиты. Работает и после ивента.</p></div>';
  if(page==='expert')html=expertPage254(b);else if(page==='quests'){
-  html='<div class="relic253">Золотая пушка · '+all256(b).filter(([,v,n])=>v>=n).length+' / 55<p>За все задания — пушка навсегда в основной игре. Цена в магазине 600 000 000 очков. За каждое новое задание +100 🪙.</p></div>'+relic+'<p>Засчитываются победы. Знак + означает эту сложность или выше.</p>'+all256(b).map(([name,v,n],i)=>([0,7,19,31,43].includes(i)?'<h3>'+['Ядро героев','Разведка','Оборона','Спецотряд','Последний рубеж'][[0,7,19,31,43].indexOf(i)]+'</h3>':'')+'<div class="row253"><span>'+(i+1)+'. '+name+'</span><b>'+(v>=n?'✓ ':'')+Math.min(v,n)+' / '+n+'</b></div>').join('')
+  html='<div class="relic253">Золотая пушка · '+all256(b).filter(([,v,n])=>v>=n).length+' / 55<p>За все задания — пушка навсегда в основной игре. Цена в магазине 600 000 000 очков. За каждое новое задание +100 '+coinTD+'.</p></div>'+relic+'<p>Засчитываются победы. Знак + означает эту сложность или выше.</p>'+all256(b).map(([name,v,n],i)=>([0,7,19,31,43].includes(i)?'<h3>'+['Ядро героев','Разведка','Оборона','Спецотряд','Последний рубеж'][[0,7,19,31,43].indexOf(i)]+'</h3>':'')+'<div class="row253"><span>'+(i+1)+'. '+name+'</span><b>'+(v>=n?'✓ ':'')+Math.min(v,n)+' / '+n+'</b></div>').join('')
  }else if(page==='bag'){
-  html='<div class="slots253">'+b.team.map(k=>icon252(k)).join('')+'</div><p>В отряде '+b.team.length+' из 5. Новые бойцы из ящиков появятся вверху списка.</p>'+btn('К ящикам ›','shop')+
+  html='<div class="slots253">'+b.team.map(k=>icon252(k)).join('')+'</div><p>В отряде '+b.team.length+' из 5. Новые бойцы из ящиков появятся вверху списка.</p>'+
   [...new Set(b.owned)].reverse().filter(k=>builds250[k]).map(k=>{const [,cost,desc]=builds250[k];return '<div class="row253"><div>'+unit(k)+'<small>'+desc+' · '+cost+' боевых</small></div>'+(k===0?'Стартовый':btn(b.team.includes(k)?'Убрать':'Взять','team'+k))+'</div>'}).join('')+(b.relic?relic:'')
  }else{
   const count=b[key256()]||0;
-  html='<div class="relic253">Осколки ◆ '+b.shards+'<p>'+boxes256.map((name,i)=>btn((i===box256?'✓ ':'')+name,'box'+i)).join(' ')+'</p><p>'+boxes256[box256]+' · в запасе '+count+'</p>'+btn('Купить ящик за 🪙 '+num(costs256[box256]),'crate')+(box256?'':' '+btn('Ящик за ◆ 4','swap'))+'</div>'+
+  html='<div class="relic253">Осколки ◆ '+b.shards+'<p>'+boxes256.map((name,i)=>btn((i===box256?'✓ ':'')+name,'box'+i)).join(' ')+'</p><p>'+boxes256[box256]+' · в запасе '+count+'</p>'+btn('Купить ящик за '+coinTD+' '+num(costs256[box256]),'crate')+(box256?'':' '+btn('Ящик за ◆ 4','swap'))+'</div>'+
    (count?button('🎁 Открыть ящик','s253-roll','roll253'):'')+
    '<p>В ящике «'+boxes256[box256]+'» один из '+pool256().length+' защитников. В других ящиках они не выпадают. За повтор получишь осколок.</p>'+
    '<details><summary style="cursor:pointer;padding:3cqw;font-weight:800;color:#ffe58a">Что в ящике? · Шансы</summary>'+pool256().map(([k,p])=>'<div class="row253">'+unit(k)+'<b>'+num(p)+'%</b>'+(b.owned.includes(k)?'✓':'')+'</div>').join('')+'</details>'+btn('В инвентарь','bag')
  }
  if(page==='quests'||page==='expert')html=legendCard258(b)+html;
- html='<div class="walletPanelTD"><strong>🪙 '+num(b.coins||0)+' Велос-монет</strong>'+btn('В бой ›','play')+(page==='shop'?btn('Задания ›','quests'):btn('Магазин ›','shop'))+'</div>'+html;
+ html='<div class="walletPanelTD"><strong>'+coinTD+' '+num(b.coins||0)+' Велос-монет</strong>'+btn('В бой ›','play')+(page==='shop'?btn('Задания ›','quests'):btn('Магазин ›','shop'))+'</div>'+html;
  ui('store','<div class="season253"><header>'+btn('‹ Назад','lobby')+'<b>'+({expert:'Испытания',shop:'Магазин · Ящики',quests:'Задания',bag:'Инвентарь'})[page]+'</b></header><div class="time253">'+left253(21)+'</div>'+(note?'<div role="status" class="note253">'+note+'</div>':'')+html+'</div>')
 }
 function action253(s){
@@ -1212,7 +1212,7 @@ function action253(s){
    msg='<div class="spin253">'+icon252(k)+'</div>'+builds250[k][0]+' · '+ranks253[k]+'<br>'+(dup?'Повтор · +1 осколок':n.team.includes(k)?'В отряде!':'В инвентаре!');return true
   }))msg='Ящиков нет';
   if(legendNotice258)msg+='<br>🏆 Легенда обороны!';
-  if(book253.opened===10)msg+='<br>Задание +100 🪙';if(book253.gold256)msg+='<br>Золотая пушка открыта';if(!had&&book253.relic)msg+='<br>✦ Ядро героев · Страж двух миров'
+  if(book253.opened===10)msg+='<br>Задание +100 '+coinTD+'';if(book253.gold256)msg+='<br>Золотая пушка открыта';if(!had&&book253.relic)msg+='<br>✦ Ядро героев · Страж двух миров'
  }else if(/^team[1-9][0-9]?$/.test(s)&&page253==='bag'){
   const k=+s.slice(4);
   if(!change253(n=>{
