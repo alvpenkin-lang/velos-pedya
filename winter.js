@@ -726,7 +726,7 @@ function icon252(k){
  if(k>=4)return '<span style="display:inline-flex;filter:hue-rotate('+(k===4?265:98)+'deg)">'+icon252(k-4)+'</span>';
  return '<span aria-hidden="true" class="art252" style="background-position:'+(k%2*100)+'% '+(k>1?100:0)+'%"></span>'
 }
-const prizes252=[100,250,500,800,1200,1800,2600,4000];
+const prizes252=[10,25,50,80,120,180,260,400];
 const modes255=[['Лёгкая','#087358'],['Средняя','#995006'],['Сложная','#b62949'],['Эксперт','#7039ab'],['Кошмар','#712d71'],['Инферно','#a53813'],['Бездна','#2636a0'],['Апокалипсис','#850d34']];
 let tier255=0,box256=0;const cache256=new Map();
 const waves256=[3,4,5,6,7,8,9,10];
@@ -769,7 +769,12 @@ css248.textContent=`
 #festival #iceUI .square248 .levels255 .lane248 span{font-size:3.15cqw}
 #festival #iceUI .square248 .levels255 .active255{background:#106d68;border-color:#77ffde}
 
-#festival #iceUI .base254{position:absolute;inset:48% 5% 2.5%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:10fr 25fr 21fr 21fr 16fr;gap:1.9cqw}
+#festival #iceUI .base254{position:absolute;inset:45% 4% 2%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:16fr 22fr 21fr 21fr 16fr;gap:1.9cqw}
+#festival #iceUI .base254 button.walletTD{grid-column:1/-1;justify-content:center;font-size:4cqw;background:linear-gradient(#fff4a6,#ffbd40);color:#392106;text-align:center;white-space:normal}
+#festival #iceUI .season253 .walletPanelTD{background:#102b51;color:#fff;border:1px solid #659bd9;border-radius:4cqw;padding:3cqw;display:grid;gap:2cqw;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+#festival #iceUI .walletPanelTD strong{grid-column:1/-1;color:#ffe88d;font:900 5cqw system-ui}
+#festival #iceUI .walletPanelTD button,#festival #iceUI .relic253 button{white-space:normal;min-height:11cqw;height:auto;font:800 3.65cqw system-ui;padding:2cqw;color:white;background:#174881;border:1px solid #77baf9}
+#festival #iceUI .relic253 button[data-id="s253-crate"]{display:flex;width:100%;justify-content:center;background:#ffcf60;color:#271706;font-size:4.2cqw;margin:2cqw 0}
 #festival #iceUI .base254 .clock254{display:flex;align-items:center;grid-column:1/-1;justify-self:center;color:#fff5c1;font:800 3.2cqw system-ui;background:#081537e8;border-radius:6cqw;padding:0 4cqw}
 #festival #iceUI .base254 button{border-radius:3.7cqw;text-align:left;justify-content:flex-start;gap:1.8cqw;padding:0 2.5cqw;font:850 4.05cqw/1.25 system-ui;border:1px solid #bcf3ff85;box-shadow:inset 0 .55cqw 0 #fff2,0 .9cqw 0 #08122a;background:linear-gradient(145deg,var(--hi),var(--lo))}
 #festival #iceUI .base254 button svg{width:7cqw;height:7cqw}
@@ -829,7 +834,7 @@ css248.textContent=`
 #festival #iceUI .square248 .note244{z-index:4;pointer-events:none}
 @keyframes bounce248{to{transform:translateY(-1.4cqw) rotate(8deg)}}
 .gift248{display:inline-block;animation:bounce248 .56s ease-in-out infinite alternate}
-#festival #iceUI .def248 button{font-size:3.6cqw;padding:1cqw;border-radius:3cqw}
+#festival #iceUI .def248 button[hidden]{display:none!important}#festival #iceUI .def248 button{font-size:3.6cqw;padding:1cqw;border-radius:3cqw}
 #festival #iceUI .def248 .pad248{position:absolute;transform:translate(-50%,-50%);width:13cqw;height:13cqw;border-radius:50%;background:transparent;border:none;box-shadow:none}
 #festival #iceUI .def248 .pick250{position:absolute;z-index:3;inset:auto 3% 2%;background:#0a2246f7;padding:3cqw;border:1px solid #9eeaff;border-radius:4cqw;text-align:center;font-size:3.8cqw}
 #festival #iceUI .pick250 .choices250{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-top:2cqw}
@@ -1043,12 +1048,12 @@ function lobby254(b){
  const card=(title,sub,id,ico,cls='')=>button(icon244(ico)+'<span>'+title+'<small>'+sub+'</small></span>',id,cls);
  const done=all256(b).filter(([,v,n])=>v>=n).length;
  ui('defMenu251','<div class="main244 square248"><div class="base254">'+
- '<div class="clock254">'+'🪙 '+num(b.coins||0)+' · '+left253(21)+'</div>'+
+ '<div style="position:absolute;bottom:101%;left:0;width:100%;text-align:center;color:white;text-shadow:0 1px 3px #000;font:700 3.1cqw system-ui"><span class="time253">'+left253(21)+'</span></div><button data-id="s253-shop" class="walletTD">🪙 '+num(b.coins||0)+' Велос-монет · В магазин ›</button>'+
  card('В бой','Выбрать карту и сложность','s253-play','run','fight254')+
  card('Магазин','Ящики · '+(b.boxes+(b.polar||0)+(b.galaxy||0)),'s253-shop','gift','shop254')+
  card('Инвентарь','Собрать отряд · '+b.team.length+'/5','s253-bag','looks','team254')+
- card('Задания','Выполнено · '+done+'/55','s253-quests','awards','quest254')+
- card('Испытания','Сложные · '+expert254(b).filter(t=>t[1]>=t[2]).length+'/12','s253-expert','awards','hard254')+
+ card('Задания','+100 🪙 · '+done+'/55','s253-quests','awards','quest254')+
+ card('Испытания','+200 🪙 · '+expert254(b).filter(t=>t[1]>=t[2]).length+'/12','s253-expert','awards','hard254')+
  button(icon244('film')+'Заставка','replay254','back254')+button(icon244('exit')+'Главное меню','leave251','back254')+'</div></div>')
 }
 function drawHQ254(){
@@ -1092,7 +1097,7 @@ function scoreExpert254(b,f){
 }
 function expertPage254(b){
  const tasks=expert254(b),done=tasks.filter(([,v,n])=>v>=n).length;
- return '<div class="relic253">Сложная оборона · '+done+' / 12<p>Выбирай «Сложная» или выше и побеждай на любой карте. За каждое испытание — 2 000 Велос-монет. Для Ядра героев они не обязательны.</p></div>'+
+ return '<div class="relic253">Сложная оборона · '+done+' / 12<p>Выбирай «Сложная» или выше и побеждай на любой карте. За каждое испытание — 200 Велос-монет. Для Ядра героев они не обязательны.</p></div>'+
  tasks.map(([title,v,n,desc])=>'<article class="trial254"><b>'+(v>=n?'✓ ':'')+title+'</b><em>'+Math.min(v,n)+' / '+n+'</em><p>'+desc+'</p><div><i style="width:'+Math.min(100,v*100/n)+'%"></i></div></article>').join('')
 }
 
@@ -1138,11 +1143,11 @@ function award253(f){
   const prev=all256(b),marks=tracks256(f);
   b.q256??=[];
   prev.slice(7).forEach(([,v,n,m,i],j)=>{if(f.mode>=m&&marks[i]&&v<n)b.q256[j]=v+1});
-  amount+=scoreExpert254(b,f)*2000;
+  amount+=scoreExpert254(b,f)*200;
   b.wins[f.mode]=(b.wins[f.mode]||0)+1;b.maps[f.map]++;b.stars+=f.maxed;
   if(f.mode>=2&&f.hp===f.limit)b.perfect++;
   done=all256(b).filter(([,v,n],i)=>v>=n&&prev[i][1]<n).length;
-  amount+=done*1000;b.coins=(b.coins||0)+amount;return true
+  amount+=done*100;b.coins=(b.coins||0)+amount;return true
  }))return 'Не удалось сохранить награду';
  f.eventDone=true;
  return (legendNotice258?'🏆 Легенда обороны!<br>':'')+'+'+num(amount)+' Велос-монет'+(done?'<br>Заданий выполнено +'+done:'')+(book253.gold256?'<br>Золотая пушка открыта':'')+(book253.relic&&!old?'<br>✦ Ядро героев':'')
@@ -1176,18 +1181,19 @@ function menu253(page='lobby',note=''){
  }
  const relic='<div class="relic253">✦ Ядро героев · '+(b.relic?'Получено навсегда':'За все 7 заданий')+'<p>+2 жизни и +50 монет в начале каждого боя защиты. Работает и после ивента.</p></div>';
  if(page==='expert')html=expertPage254(b);else if(page==='quests'){
-  html='<div class="relic253">Золотая пушка · '+all256(b).filter(([,v,n])=>v>=n).length+' / 55<p>За все задания — пушка навсегда в основной игре. Цена в магазине 600 000 000 очков. За каждое новое задание +1 000 🪙.</p></div>'+relic+'<p>Засчитываются победы. Знак + означает эту сложность или выше.</p>'+all256(b).map(([name,v,n],i)=>([0,7,19,31,43].includes(i)?'<h3>'+['Ядро героев','Разведка','Оборона','Спецотряд','Последний рубеж'][[0,7,19,31,43].indexOf(i)]+'</h3>':'')+'<div class="row253"><span>'+(i+1)+'. '+name+'</span><b>'+(v>=n?'✓ ':'')+Math.min(v,n)+' / '+n+'</b></div>').join('')
+  html='<div class="relic253">Золотая пушка · '+all256(b).filter(([,v,n])=>v>=n).length+' / 55<p>За все задания — пушка навсегда в основной игре. Цена в магазине 600 000 000 очков. За каждое новое задание +100 🪙.</p></div>'+relic+'<p>Засчитываются победы. Знак + означает эту сложность или выше.</p>'+all256(b).map(([name,v,n],i)=>([0,7,19,31,43].includes(i)?'<h3>'+['Ядро героев','Разведка','Оборона','Спецотряд','Последний рубеж'][[0,7,19,31,43].indexOf(i)]+'</h3>':'')+'<div class="row253"><span>'+(i+1)+'. '+name+'</span><b>'+(v>=n?'✓ ':'')+Math.min(v,n)+' / '+n+'</b></div>').join('')
  }else if(page==='bag'){
-  html='<div class="slots253">'+Array.from({length:5},(_,i)=>b.team[i]===undefined?'<span>+</span>':icon252(b.team[i])).join('')+'</div><p>Бластер даётся бесплатно. Его повтор из «Мастерской» даёт осколок. Каждый вид можно ставить несколько раз.</p>'+
-  builds250.map(([name,cost,desc],k)=>'<div class="row253"><div>'+unit(k)+'<small>Ящик «'+sourceBox260(k)+'»</small><small>'+desc+' · '+cost+' монет</small></div>'+(k===0?'Стартовый':!b.owned.includes(k)?'Закрыт':btn(b.team.includes(k)?'Убрать':'Взять','team'+k))+'</div>').join('')+(b.relic?relic:'')
+  html='<div class="slots253">'+b.team.map(k=>icon252(k)).join('')+'</div><p>В отряде '+b.team.length+' из 5. Новые бойцы из ящиков появятся вверху списка.</p>'+btn('К ящикам ›','shop')+
+  [...new Set(b.owned)].reverse().filter(k=>builds250[k]).map(k=>{const [,cost,desc]=builds250[k];return '<div class="row253"><div>'+unit(k)+'<small>'+desc+' · '+cost+' боевых</small></div>'+(k===0?'Стартовый':btn(b.team.includes(k)?'Убрать':'Взять','team'+k))+'</div>'}).join('')+(b.relic?relic:'')
  }else{
   const count=b[key256()]||0;
-  html='<div class="relic253">🪙 '+num(b.coins||0)+' Велос-монет · ◆ '+b.shards+'<p>'+boxes256.map((name,i)=>btn((i===box256?'✓ ':'')+name,'box'+i)).join(' ')+'</p><p>'+boxes256[box256]+' · в запасе '+count+'</p>'+btn('Купить · 🪙 '+num(costs256[box256]),'crate')+(box256?'':' '+btn('Ящик за ◆ 4','swap'))+'</div>'+
+  html='<div class="relic253">Осколки ◆ '+b.shards+'<p>'+boxes256.map((name,i)=>btn((i===box256?'✓ ':'')+name,'box'+i)).join(' ')+'</p><p>'+boxes256[box256]+' · в запасе '+count+'</p>'+btn('Купить ящик за 🪙 '+num(costs256[box256]),'crate')+(box256?'':' '+btn('Ящик за ◆ 4','swap'))+'</div>'+
    (count?button('🎁 Открыть ящик','s253-roll','roll253'):'')+
    '<p>В ящике «'+boxes256[box256]+'» один из '+pool256().length+' защитников. В других ящиках они не выпадают. За повтор получишь осколок.</p>'+
-   pool256().map(([k,p])=>'<div class="row253">'+unit(k)+'<b>'+num(p)+'%</b>'+(b.owned.includes(k)?'✓':'')+'</div>').join('')+btn('В инвентарь','bag')
+   '<details><summary style="cursor:pointer;padding:3cqw;font-weight:800;color:#ffe58a">Что в ящике? · Шансы</summary>'+pool256().map(([k,p])=>'<div class="row253">'+unit(k)+'<b>'+num(p)+'%</b>'+(b.owned.includes(k)?'✓':'')+'</div>').join('')+'</details>'+btn('В инвентарь','bag')
  }
  if(page==='quests'||page==='expert')html=legendCard258(b)+html;
+ html='<div class="walletPanelTD"><strong>🪙 '+num(b.coins||0)+' Велос-монет</strong>'+btn('В бой ›','play')+(page==='shop'?btn('Задания ›','quests'):btn('Магазин ›','shop'))+'</div>'+html;
  ui('store','<div class="season253"><header>'+btn('‹ Назад','lobby')+'<b>'+({expert:'Испытания',shop:'Магазин · Ящики',quests:'Задания',bag:'Инвентарь'})[page]+'</b></header><div class="time253">'+left253(21)+'</div>'+(note?'<div role="status" class="note253">'+note+'</div>':'')+html+'</div>')
 }
 function action253(s){
@@ -1201,12 +1207,12 @@ function action253(s){
   if(!change253(n=>{
    if(!(n[key256()]>0))return false;
    const k=pick253(Math.random()*100),dup=n.owned.includes(k);
-   n[key256()]--;n.opened++;if(n.opened===10)n.coins=(n.coins||0)+1000;
+   n[key256()]--;n.opened++;if(n.opened===10)n.coins=(n.coins||0)+100;
    if(dup)n.shards++;else{n.owned.push(k);if(n.team.length<5)n.team.push(k)}
    msg='<div class="spin253">'+icon252(k)+'</div>'+builds250[k][0]+' · '+ranks253[k]+'<br>'+(dup?'Повтор · +1 осколок':n.team.includes(k)?'В отряде!':'В инвентаре!');return true
   }))msg='Ящиков нет';
   if(legendNotice258)msg+='<br>🏆 Легенда обороны!';
-  if(book253.opened===10)msg+='<br>Задание +1 000 🪙';if(book253.gold256)msg+='<br>Золотая пушка открыта';if(!had&&book253.relic)msg+='<br>✦ Ядро героев · Страж двух миров'
+  if(book253.opened===10)msg+='<br>Задание +100 🪙';if(book253.gold256)msg+='<br>Золотая пушка открыта';if(!had&&book253.relic)msg+='<br>✦ Ядро героев · Страж двух миров'
  }else if(/^team[1-9][0-9]?$/.test(s)&&page253==='bag'){
   const k=+s.slice(4);
   if(!change253(n=>{
@@ -1258,7 +1264,25 @@ const upgrade254=lv=>lv===1?75:150;
 function sell251(t){return Math.floor((builds250[t.kind][1]+(t.lv>1?upgrade254(1):0)+(t.lv>2?upgrade254(2):0))*.6)}
 function range251(t){if(t.kind===0)return 110+t.lv*10;return area255(t.kind)?108+12*t.lv:base256(t.kind)===9?155+15*t.lv:132+10*t.lv}
 let road248=[[-20,151],[302,151],[302,291],[85,291],[85,443],[316,443],[316,531]];
-let pads248=[[111,219],[232,222],[158,367],[275,368],[211,511]];
+let pads248=[];
+const spaceTD=62;
+function skipOK(f){return f.running&&!f.paused&&f.wave<f.total&&f.kills*4>=f.count}
+function placeTD(e){
+ const f=def248;if(state!=='def248'||f.paused||!live253())return;
+ const r=C.getBoundingClientRect(),x=(e.clientX-r.left)*390/r.width,y=(e.clientY-r.top)*680/r.height;
+ if(x<22||x>368||y<115||y>550)return;
+ const d=pads248.map(([a,b])=>Math.hypot(x-a,y-b)),j=d.findIndex((v,i)=>f.towers[i]&&v<=24);
+ if(j>=0){defenseAct248('pad248-'+j);return}
+ const warn=s=>{f.selected=-1;f.flash=2;f.note=s;defenseUI248()};
+ if(d.some((v,i)=>f.towers[i]&&v<spaceTD))return warn('Слишком близко! Выбери место вне круга');
+ if(Math.hypot(x-316,y-507)<57||road248.some(([a,b],i)=>{
+ if(!i)return false;
+ const [u,v]=road248[i-1];
+ return Math.hypot(x-Math.max(Math.min(a,u),Math.min(x,Math.max(a,u))),y-Math.max(Math.min(b,v),Math.min(y,Math.max(b,v))))<39
+ }))return warn('Выбери свободное место вне дороги и базы');
+ let i=f.towers.findIndex(t=>!t);if(i<0)i=f.towers.length;
+ pads248[i]=[x,y];f.selected=i;defenseUI248()
+}
 function pos248(d){
  for(let i=1;i<road248.length;i++){
   const [x,y]=road248[i-1],[a,b]=road248[i],len=Math.hypot(a-x,b-y);
@@ -1270,8 +1294,8 @@ const builds250=[
  ['Бластер',50,'Бьёт по одному',l=>'Урон '+(2+2*l)+' · дальность '+(132+10*l)],
  ['Ледяная пушка',60,'Замедляет',l=>'Урон '+(1+l)+' · замедление '+(38+10*l)+'%'],
  ['Снеговик',75,'Бьёт по площади',l=>'Урон всем рядом '+(2+2*l)+' · радиус '+(108+l*12)],
- ['Щит героев',40,'Ловит удары',l=>'Защита на волну +'+(l+1)],
- ['Плазматрон',95,'Стреляет очередями',l=>'Урон '+(3+2*l)+' · 4 выстрела/с'],
+ ['Щит героев',40,'Ловит удары',l=>'Защита на волну +'+(l)],
+ ['Плазматрон',95,'Стреляет очередями',l=>'Урон '+(3+2*l)+' · 3,6 выстрела/с'],
  ['Гроза',105,'Бьёт по площади',l=>'Урон всем рядом '+(5+3*l)+' · радиус '+(108+12*l)],
  ['Дублет',85,'Две цели',l=>'Урон '+(4+3*l)+' по двум целям'],
  ['Вулкан',110,'Огненный залп',l=>'Урон по площади '+(9+6*l)],
@@ -1284,7 +1308,7 @@ const builds250=[
  builds250.push([name,price+10*Math.floor(j/9),desc+' · +'+(j<9?35:75)+'%',l=>stats(l).replace(/\d+/,n=>Math.ceil(n*factor256(k)))])
 });
 builds250.push(
- ['Разведчик',85,'Две цели · разгон при стрельбе',l=>'Урон '+(4+3*l)+' · до 5 залпов/с'],
+ ['Разведчик',85,'Две цели · разгон при стрельбе',l=>'Урон '+(4+3*l)+' · до 4,5 залпа/с'],
  ['Ледокол',120,'Замедляет группу',l=>'Урон '+(3+3*l)+' · по замедленным ×2'],
  ['Зенит',145,'Каждый третий луч усилен',l=>'Урон '+(9+4*l)+' · боссам ×2 · каждый 3-й ×2']
 );colors253.push('#51ffe1','#81baff','#ffcf66');ranks253.push('Элитный','Полярный','Космический');
@@ -1296,27 +1320,28 @@ function defenseUI248(){
  let menu='';
  if(i>=0&&!f.paused){
   const info=t?builds250[t.kind]:null;
-  menu='<div class="pick250'+(i>=2?' top251':'')+'"><div style="display:flex;justify-content:space-between;align-items:center">'+
-   (t?icon252(t.kind)+info[0]+' · Ур. '+t.lv:'Построить · монеты')+button('Закрыть','close250')+'</div>'+
+  menu='<div class="pick250'+(pads248[i][1]>350?' top251':'')+'"><div style="display:flex;justify-content:space-between;align-items:center">'+
+   (t?icon252(t.kind)+info[0]+' · Ур. '+t.lv:'Поставить · '+f.money+' боевых')+button('Закрыть','close250')+'</div>'+
    (t?'<p>'+info[3](t.lv)+'</p>'+(t.lv<3?'<p>Дальше · '+info[3](t.lv+1)+'</p>'+button('Улучшить · '+(upgrade254(t.lv)),'up250'):'Максимальный уровень')+
    '<div class="tools251">'+(single255(t.kind)?button(t.strong?'Цель · сильный':'Цель · первый','target251'):'')+
    button('Продать · +'+sell251(t),'sell251')+'</div>':
     '<div class="choices250">'+f.team.map(k=>{const [name,cost,desc]=builds250[k];return button(icon252(k)+'<span>'+name+'<b>'+cost+' монет</b><small>'+desc+'</small></span>','buy250-'+k)}).join('')+'</div>')+'</div>'
  }
  ui('def248','<div class="def248"><div style="display:flex;justify-content:space-between;height:10cqw">'+button('‹ Меню','leave251')+button(f.paused?'Продолжить':'Ⅱ Пауза','stop248')+'</div>'+
- (f.paused?'':pads248.map(([x,y],j)=>'<button aria-label="'+(f.towers[j]?builds250[f.towers[j].kind][0]+' уровень '+f.towers[j].lv:'Площадка '+(j+1))+'" data-id="pad248-'+j+'" class="pad248 '+(f.towers[j]?'built248':'')+'" style="left:'+x/3.9+'%;top:'+y/6.8+'%"></button>').join(''))+menu+'</div>')
+ (f.paused?'':'<button data-id="skipTD" '+(skipOK(f)?'':'hidden')+' style="position:absolute;top:1.7%;left:48%;transform:translateX(-50%);font-size:3.2cqw;background:#145642;color:white;white-space:nowrap">Пропустить волну</button><button aria-label="Выбрать место" data-id="groundTD" style="position:absolute;inset:15% 0 17%;width:100%;height:68%;padding:0;border:none;box-shadow:none;background:transparent;pointer-events:auto;touch-action:manipulation"></button>'+pads248.map(([x,y],j)=>f.towers[j]?'<button aria-label="'+builds250[f.towers[j].kind][0]+' уровень '+f.towers[j].lv+'" data-id="pad248-'+j+'" class="pad248 built248" style="left:'+x/3.9+'%;top:'+y/6.8+'%"></button>':'').join(''))+menu+'</div>')
 }
 function defenseAct248(id){
  const f=def248;
  if(id==='stop248'){f.paused=!f.paused;defenseUI248();return}
  if(f.paused)return;
- if(/^pad248-[0-4]$/.test(id)){const i=+id.slice(-1);f.selected=f.selected===i?-1:i}
+ if(id==='skipTD'){if(!skipOK(f))return;f.left=0;f.foes=[];f.skipped=true;stepDefense248(0);return}
+ if(/^pad248-\d+$/.test(id)){const i=+id.slice(7);if(!f.towers[i])return;f.selected=f.selected===i?-1:i}
  else if(id==='close250')f.selected=-1;
  else if(f.selected>=0){
   const t=f.towers[f.selected];
   if(t&&id==='target251'&&(single255(t.kind))){t.strong=!t.strong;defenseUI248();return}
   if(t&&id==='sell251'){
-   f.sales++;f.money+=sell251(t);if(t.kind===3)f.armor=Math.max(0,f.armor-t.lv-1);
+   f.sales++;f.money+=sell251(t);if(t.kind===3)f.armor=Math.max(0,f.armor-t.lv);
    delete f.towers[f.selected];f.selected=-1;defenseUI248();return
   }
   const buy=!t&&/^buy250-[0-9]{1,2}$/.test(id)&&f.team.includes(+id.slice(7));
@@ -1326,7 +1351,7 @@ function defenseAct248(id){
   f.money-=cost;
   if(buy){f.built++;f.types|=1<<k;f.towers[f.selected]={kind:k,lv:1,wait:0,angle:-Math.PI/2}}
   else {f.ups++;t.lv++;if(t.lv===3)f.maxed++}
-  if(k===3)f.armor+=buy?2:1;
+  if(k===3)f.armor+=1;
   f.selected=-1;f.note=builds250[k][0]+' · уровень '+(buy?1:t.lv);f.flash=1.5
  }else return;
  defenseUI248()
@@ -1337,8 +1362,8 @@ function stepDefense248(dt){
  f.time+=dt;f.flash-=dt;
  if(!f.running){
   f.delay-=dt;if(f.delay>1e-7)return;
-  f.start256=f.time;f.running=true;f.wave++;f.left=4+2*Math.ceil(stage256(f))+f.mode;f.spawn=0;
-  f.armor=f.towers.reduce((a,t)=>a+(t.kind===3?t.lv+1:0),0)
+  f.start256=f.time;f.running=true;f.wave++;f.left=4+2*Math.ceil(stage256(f))+f.mode;f.spawn=0;f.count=f.left;f.kills=0;f.skipped=false;
+  f.armor=f.towers.reduce((a,t)=>a+(t.kind===3?t.lv:0),0)
  }
  if(f.left&&(f.spawn-=dt)<=0){
   const boss=f.wave===f.total&&f.left===1,hp=Math.round((1.2+.08*f.mode+(f.mode<=2?.32:.6)*(f.wave-1)/(f.total-1))*(boss?115+f.mode*75:(4+stage256(f)*5+f.mode*2)*1.05)*(1+Math.max(0,f.mode-2)*.09));
@@ -1373,11 +1398,13 @@ function stepDefense248(dt){
    if(t.kind===1)t.wait=.78;
    if(t.kind===2)t.wait=1.5;
    if(t.kind===28)t.wait=Math.max(.2,.4-.04*t.volley);
+   t.wait*=t.kind===0?1.4:t.kind<=2?1.25:1.12;
   for(const e of near){
    e.hp-=t.kind===0?[0,3,5,8][t.lv]:t.kind===2?1+2*t.lv:Math.ceil(factor256(t.kind)*((t.kind===29&&e.slow>0)||(t.kind===30&&t.volley%3===0)?2:1)*(kind===9?(9+4*t.lv)*(e.boss?2:1):kind===8?3+3*t.lv:kind===7?9+6*t.lv:kind===6?4+3*t.lv:kind===5?5+3*t.lv:kind===4?3+2*t.lv:kind===1?1+t.lv:2+2*t.lv));
    if(kind===1||kind===8){e.slow=1.3;e.rate=(t.kind===1?.8:kind===1?.62:.65)-.1*t.lv}
    if(!area)f.shots.push({x,y,end:e.pos,range:0,life:.22,c:colors253[t.kind],ray:kind===9})
-   if(e.hp<=0){f.money+=8;if(e.boss)f.bossKill=true}
+   if(e.hp<=0){f.money+=2;f.kills++;if(e.boss)f.bossKill=true;
+    if(f.kills===Math.ceil(f.count/4)&&skipOK(f)){const b=U.querySelector('[data-id="skipTD"]');if(b)b.hidden=false}}
   }
   if(area)f.shots.push({x,y,end:best.pos,range,life:.22,c:colors253[t.kind]})
  });
@@ -1389,7 +1416,7 @@ function stepDefense248(dt){
    const prize=award253(f);
    ui('defResult251','<div class="iceStack"><strong style="color:white;text-shadow:none;background:#10264c;padding:12px;border-radius:15px">'+(f.hp?'Герои спасены! '+f.total+' / '+f.total+(f.total<5?' волны':' волн')+'<br><span style="color:#ffe082">'+prize+'</span>':'Крокозябры прорвались!')+'</strong>'+button('Повторить','mode250-'+f.mode,'hot')+button('Штаб защиты','def248')+button('Главное меню','leave251')+'</div>');return
   }
-  const bonus=Math.ceil(1600/(f.total-1));f.money+=bonus;f.delay=12;f.note='Волна отбита! +'+bonus+' монет';f.flash=2;defenseUI248()
+  const bonus=Math.ceil(400/(f.total-1));f.money+=bonus;f.delay=f.skipped?3:12;f.note=(f.skipped?'Волна пропущена · +':'Волна отбита! +')+bonus+' монет';f.flash=2;defenseUI248()
  }
 }
 const art257=new Map();
@@ -1497,7 +1524,7 @@ function drawDefense248(){
   }finally{ctx=main}
  }
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(f.landscape,0,0);ctx.restore();
-  txt('♥ '+f.hp+' / '+f.limit+'    •    Щит '+f.armor+'    •    '+f.money+' монет',195,84,16);
+  txt('♥ '+f.hp+' / '+f.limit+'    •    Щит '+f.armor+'    •    '+f.money+' боевых',195,84,16);
  actor(true,295,536,62,false,false);actor(false,339,536,50,false,false);
  if(f.armor){ctx.strokeStyle='#79ffdd';ctx.lineWidth=3;ctx.beginPath();ctx.arc(316,507,54,0,7);ctx.stroke()}
  const chosen=f.towers[f.selected];
@@ -1505,10 +1532,12 @@ function drawDefense248(){
   const [x,y]=pads248[f.selected];ctx.save();ctx.beginPath();ctx.arc(x,y,range251(chosen),0,7);
   ctx.fillStyle='#65eaff33';ctx.fill();ctx.strokeStyle='#bdfbff';ctx.lineWidth=2;ctx.stroke();ctx.restore()
  }
+ if(!f.paused){ctx.save();ctx.fillStyle='#ff25321a';ctx.strokeStyle='#ff3849cc';ctx.lineWidth=2;
+ f.towers.forEach((t,i)=>{ctx.beginPath();ctx.arc(...pads248[i],spaceTD,0,Math.PI*2);ctx.fill();ctx.stroke()});ctx.restore()}
  pads248.forEach(([x,y],i)=>{
   if(i===f.selected)dot(x,y,29,gold);
   if(f.towers[i])guardArt250(f.towers[i],x,y);
-  else {dot(x,y,18,'#08264988');dot(x,y,15,'#addfff77');ribbon(white,3,x-7,y,x+7,y);ribbon(white,3,x,y-7,x,y+7)}
+  else if(i===f.selected)dot(x,y,19,'#10cba8')
  });
  for(const e of f.foes){
   if(e===chosen?.target252&&(single255(chosen.kind))){
@@ -1529,7 +1558,7 @@ function drawDefense248(){
  }
  if(f.running&&f.time-f.start256<1.3&&f.selected<0){rect(88,241,214,46,navy,16);txt((f.wave===f.total?"БОСС · ":"ВОЛНА ")+f.wave+" / "+f.total,195,271,22,gold)}rect(15,575,360,79,'#061933cf',18);
  txt(f.paused?'Пауза':f.running?'Волна '+f.wave+' / '+f.total+' · Осталось '+(f.left+f.foes.length):'Волна '+(f.wave+1)+' через '+Math.ceil(f.delay)+' сек.',195,607,21,gold);
- txt(f.flash>0?f.note:'Нажми + для стройки, на постройку — для прокачки',195,636,13);
+ txt(f.flash>0?f.note:'Ставь вне круга · Нажми бойца для улучшения',195,636,13);
  if(f.selected>=0&&!f.paused)txt((f.flash>0?f.note+' · ':'')+(f.running?'Волна '+f.wave:'Старт через '+Math.ceil(f.delay)+' с'),195,118,14,gold)
 }
 
@@ -5037,7 +5066,7 @@ function act(id){
  if((state==='defMenu251'||state==='defResult251')&&/^mode250-[0-7]$/.test(id)){
   const mode=+id.slice(-1);
   road248=map253?[[-20,145],[115,145],[115,285],[307,285],[307,400],[64,400],[64,516],[316,516]]:[[-20,151],[302,151],[302,291],[85,291],[85,443],[316,443],[316,531]];
-  pads248=map253?[[53,223],[187,213],[246,345],[114,347],[192,459]]:[[111,219],[232,222],[158,367],[275,368],[211,511]];
+  pads248=[];
   page253='';
   def248={team:[...book253.team],map:map253,maxed:0,types:0,built:0,sales:0,ups:0,mode,total:waves256[mode],money:book253.relic?400:350,hp:book253.relic?7:5,limit:book253.relic?7:5,armor:0,wave:0,time:0,delay:15,flash:0,selected:-1,towers:[],foes:[],shots:[],note:''};
   defenseUI248();return
@@ -5108,7 +5137,7 @@ else if(id==='gift'){if(today()!==save.day){save.day=today();save.cash+=500;pers
 else if(id==='run'){startRun();controls(true)}else if(id==='begin')controls();else if(id==='rise')requestRise();else if(id==='pause')pause();else if(id==='continue')controls();else if(id==='store'){tab='items';detail242=null;shop()}else if(/^\d+$/.test(id))buy(+id)
 }
 $('iceGo').onclick=()=>{if(winterClosed263())return;$('welcome').inert=true;D.hidden=false;save.story240?home():intro()};
-U.onclick=e=>act(e.target.closest('button')?.dataset.id);
+U.onclick=e=>e.target.closest('[data-id="groundTD"]')?placeTD(e):act(e.target.closest('button')?.dataset.id);
 async function winterInvite49(){
  const match=/^#winter49=([A-Za-z0-9_-]{43})$/.exec(location.hash);
  if(!match)return;
