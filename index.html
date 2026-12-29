@@ -1052,10 +1052,10 @@ body img {-webkit-user-drag:none;}
 <div id="medal-gift211" hidden role="status"><img id="gift-pin211" width="54" height="54" alt=""><div><strong id="gift-title211"></strong><span id="gift-text211"></span></div></div>
 <div class="album191"><div><strong id="album-number"></strong><div class="meter191" aria-hidden="true"><div id="album-meter"></div></div><small id="album-lead"></small><b id="album-caption"></b></div><img id="album-feature" width="120" height="120" alt=""></div>
 <div class="wallet192"><div><small>Всего за достижения</small><b id="reward-total"></b></div><div class="bonus201"><strong id="reward-goal"></strong><small id="base-note201"></small></div></div>
-<div id="winter-award247"><img id="winter-icon247" alt="" width="88" height="88"><div><strong>Хозяин зимы</strong><p id="winter-progress247"></p><b id="winter-bonus247"></b></div></div>
+
 <p class="album-note">Медали сохраняются в этом браузере. Тренировки не в счёт.</p>
 <p id="album-storage" hidden>Браузер не даёт сохранить медали. Они видны до закрытия страницы.</p>
-<div class="tabs191" role="group" aria-label="Разделы коллекции"><button id="medals-mine" type="button">Мои</button><button id="medals-bosses" type="button">Боссы</button><button id="medals-races" type="button">Гонки</button><button id="medals-secret" type="button">Секреты</button></div>
+<div class="tabs191" role="group" aria-label="Разделы коллекции"><button id="medals-mine" type="button">Мои</button><button id="medals-bosses" type="button">Боссы</button><button id="medals-races" type="button">Гонки</button><button id="medals-secret" type="button">Секреты</button><button id="medals-limited" type="button" style="grid-column:1/-1">Лимитированные</button></div><section id="limited-info" hidden><p class="album-note">Медали событий идут отдельно. Даже если пропустишь событие, можно собрать все обычные медали.</p><h3 style="color:#d9f8ff;margin-bottom:0">Зимний ивент</h3><div id="winter-award247"><img id="winter-icon247" alt="" width="88" height="88"><div><strong>Хозяин зимы</strong><p id="winter-progress247"></p><b id="winter-bonus247"></b></div></div></section>
 <div id="champ-strip211" hidden><div><strong>Медали чемпионатов</strong><small>Обычный, секретный и бриллиантовый</small></div><span id="champ-count211"></span></div>
 <div id="medal-grid" aria-live="polite"></div></section>
 <section class="welcome-panel" id="boss-panel21" hidden aria-labelledby="boss-title21">
@@ -1810,7 +1810,7 @@ function medalArt191(id){
 const MEDAL_KEY191='velos-pedya-medals-v1';
 const medalInfo191=Object.create(null), medals191=new Set();
 const sections191={heroes:'Защита Велоса и Педи',mine:'Мои медали',bosses:'Крокозябры',bonus:'Особые боссы',diamond:'Бриллиантовая гонка',series:'Секретный чемпионат',races:'Гонки и чемпионат',rare:'Редкая гонка в мире',labs:'Лаборатория',secret:'Секреты миров'};
-const columns191={mine:['mine'],bosses:['heroes','bosses','bonus'],races:['diamond','series','races','rare'],secret:['labs','secret']};
+const columns191={mine:['mine'],limited:['heroes'],bosses:['bosses','bonus'],races:['diamond','series','races','rare'],secret:['labs','secret']};
 function register191(id,section,name,goal){
  medalInfo191[id]={id,section,name,goal,reward:reward192[id]};
 }
@@ -1852,7 +1852,8 @@ const championshipIds211=Object.values(medalInfo191).filter(m=>['races','series'
 function seriesWins201(completed){
  return seriesMedals201.filter(m=>m.stage!==null&&m.stage<=completed).map(m=>m.id);
 }
-const medalList191=Object.values(medalInfo191), total191=medalList191.length;
+const medalList191=Object.values(medalInfo191), limitedIDs191=new Set(medalList191.filter(m=>['winter','heroes'].includes(m.section)).map(m=>m.id)),total191=medalList191.length-limitedIDs191.size;
+const regular191=()=>[...medals191].filter(id=>!limitedIDs191.has(id));
 let albumSaved191=true,tab191='bosses';
 const image191=key=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(medalArt191(key));
 function readMedals191(){
@@ -1866,7 +1867,9 @@ function saveMedals191(){
  catch(e){albumSaved191=false;}
 }
 function medalCount191(){
- $('medal-count').textContent=medals191.size+' / '+total191;
+ const n=regular191().length;
+ $('medal-count').textContent=n+' / '+total191;
+ $('medals-limited').textContent='Лимитированные · '+(medals191.size-n)+' / '+limitedIDs191.size;
 }
 function recoverMedals191(){
  readMedals191();
@@ -1903,7 +1906,7 @@ function recoverMedals191(){
 let winterProgress247=null;
 function showWinterMedal247(){
  const m=medalInfo191.winter247,s=winterProgress247,earned=medals191.has(m.id);
- $('winter-award247').classList.toggle('earned247',earned);
+ $('winter-award247').classList.toggle('earned247',earned); $('winter-award247').querySelector('strong').textContent='Хозяин зимы · '+(earned?'Получено':'Закрыто');
  $('winter-progress247').textContent=earned?'Зимний ивент пройден!':s
   ?'Собери достижения зимы ('+s.got+' / '+s.total+') и купи всё в зимнем магазине ('+s.bought+' / '+s.totalShop+').'
   :m.goal;
@@ -1968,13 +1971,13 @@ function medalTile191(item){
  return '<li class="tile191 '+(item.section==='diamond'?'diamond211 ':series?'series201 ':'')+(open?'has191':'lock191')+'"><span class="seal191" role="img" aria-label="'+(open?'Получено':'Закрыто')+'"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+seal+'</svg></span><img alt="" width="92" height="92" src="'+image191(item.id)+'"><strong>'+item.name+'</strong><span class="goal191">'+item.goal+'</span><b class="prize192">'+(item.id==='legend258'?(open?'67 из 67 · Получено':'Легендарная медаль'):item.id==='heroes254'?'Ядро героев':(paid192.has(item.id)?'Получено · ':'')+'+'+fmt192(item.reward))+'</b></li>';
 }
 function pickMedals191(tab){
- tab191=tab;
+ tab191=tab; $('limited-info').hidden=tab!=='limited';
  $('champ-strip211').hidden=tab!=='races';
  $('champ-count211').textContent=championshipIds211.filter(id=>medals191.has(id)).length+' / '+championshipIds211.length;
  for(const group of Object.keys(columns191))$('medals-'+group).setAttribute('aria-pressed',String(group===tab));
  let out='';
  for(const section of columns191[tab]){
-  const list=section==='mine'?[...medals191].reverse().map(k=>medalInfo191[k]):medalList191.filter(m=>m.section===section);
+  const list=section==='mine'?regular191().reverse().map(k=>medalInfo191[k]):medalList191.filter(m=>m.section===section);
   const count=list.filter(m=>medals191.has(m.id)).length;
   if(!list.length){
    out+='<div class="empty191"><b>Начни с первой медали</b><p>Победи Крокозябру 3 000 или обгони Велоса в любой гонке.</p></div>';
@@ -1987,11 +1990,11 @@ function pickMedals191(tab){
 }
 function openMedals191(){
  readMedals191();medalCount191();showWinterMedal247();
- const last=[...medals191].pop(),full=medals191.size===total191;
- $('album-number').textContent=medals191.size+' из '+total191;
- $('album-lead').textContent=full?'Коллекция собрана!':last?'Последняя медаль':'Собери все медали';
- $('album-caption').textContent=full?'Все достижения открыты':last?medalInfo191[last].name:'Побеждай боссов и выигрывай гонки';
- $('album-meter').style.width=(100*medals191.size/total191)+'%';
+ const regular=regular191(),last=regular.at(-1),full=regular.length===total191;
+ $('album-number').textContent=regular.length+' из '+total191;
+ $('album-lead').textContent=full?'Коллекция собрана!':last?'Последняя медаль':'Собери обычные медали';
+ $('album-caption').textContent=full?'Все обычные медали открыты':last?medalInfo191[last].name:'Побеждай боссов и выигрывай гонки';
+ $('album-meter').style.width=(100*regular.length/total191)+'%';
  $('album-feature').src=image191(last||'diamond50');
  $('album-storage').hidden=albumSaved191&&bankPersistent;
  const sum=[...paid192].reduce((n,k)=>n+reward192[k],0);
